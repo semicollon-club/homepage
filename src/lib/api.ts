@@ -2,7 +2,8 @@
 // 세션은 httpOnly 쿠키로 오가므로 모든 요청에 credentials: 'include'가 필수다.
 // 배포에서는 Vercel 환경변수 VITE_API_URL 로 백엔드 주소를 넣는다 (빌드 때 코드에 박히므로 바꾸면 재배포 필요).
 // 로컬 개발에서 백엔드도 로컬로 띄웠다면 .env.local 에 VITE_API_URL=http://localhost:8788 설정.
-export const API_URL: string = import.meta.env.VITE_API_URL || 'https://newbackend-production-c10dce94.up.railway.app'
+// 끝 슬래시는 지운다 — 'https://x.app/' 로 넣으면 'https://x.app//auth/me' 가 되어 404 가 난다.
+export const API_URL: string = (import.meta.env.VITE_API_URL || 'https://newbackend-production-c10dce94.up.railway.app').replace(/\/+$/, '')
 
 export interface ApiUser {
   id: string
