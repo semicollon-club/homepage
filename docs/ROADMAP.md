@@ -140,3 +140,4 @@
 - 2026-09-02: DB 협업 방식 확정 — 스키마 변경은 마이그레이션 파일 PR로, 운영 적용은 배포 시 자동, 팀원은 dev DB(semicollon-dev)로 개발
 - 2026-10-07: 디자인 시스템을 Dell 1996(한국어 적응판)으로 교체하고 사이트를 레트로 OS 셸(상태바·내려오는 패널·홈 화면·앱 창·독)로 재구성 — `docs/DESIGN.md`
 - 2026-12-17: 백엔드를 새 저장소 semicollon-club/new_backend(Express 5 + TS, Supabase Postgres)로 교체 — Railway 배포(`https://newbackend-production-c10dce94.up.railway.app`), 프론트는 `VITE_API_URL`로 연결
+- 2026-12-17: 지원서를 구글폼 링크 대신 지원 안내 페이지(`/recruit#apply`)의 폼으로 받음 — 백엔드 `POST /applications` → Supabase `web.applications` (로그인 불필요, 개인정보 동의 필수). `VITE_SEMICOLON_APPLICATION_URL` 은 더 이상 쓰지 않음

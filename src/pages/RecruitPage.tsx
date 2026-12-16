@@ -1,13 +1,12 @@
 import { useState } from 'react'
+import ApplicationForm from '../components/ApplicationForm'
 import EyebrowBlock from '../components/EyebrowBlock'
+import Link from '../components/Link'
 import RibbonCard from '../components/RibbonCard'
 import { eligibility, faqs, steps } from '../data/recruit'
 import './RecruitPage.css'
 
-// 실제 부원 모집 링크가 준비되면 VITE_SEMICOLON_APPLICATION_URL에 설정하세요.
-const applicationUrl = import.meta.env.VITE_SEMICOLON_APPLICATION_URL || 'https://forms.google.com/'
-
-/** 지원 안내 앱 — 자격, 절차, 신청서 링크, FAQ */
+/** 지원 안내 앱 — 자격, 절차, 지원서 작성(백엔드로 제출), FAQ */
 function RecruitPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
 
@@ -35,12 +34,19 @@ function RecruitPage() {
         ))}
       </ol>
 
-      <section className="cta-panel" aria-label="지원서 작성">
+      <section className="cta-panel" aria-label="지원 시작">
         <p>준비됐다면, 바로 시작해요. 지원서 작성은 5분이면 충분해요.</p>
-        <a href={applicationUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
-          부원 모집 신청 사이트로 이동 ↗
-        </a>
-        <p className="cta-note">신청서 페이지가 새 창에서 열립니다.</p>
+        <Link to="/recruit#apply" className="btn btn-secondary">
+          지원서 작성하기 ↓
+        </Link>
+        <p className="cta-note">로그인 없이 이 페이지에서 바로 제출할 수 있어요.</p>
+      </section>
+
+      <section id="apply" className="stack" aria-labelledby="apply-heading">
+        <h2 className="page-heading" id="apply-heading">
+          지원서 작성
+        </h2>
+        <ApplicationForm />
       </section>
 
       <h2 className="page-heading">궁금한 점이 있나요?</h2>

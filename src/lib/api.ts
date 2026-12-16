@@ -57,3 +57,20 @@ export const authApi = {
     }
   },
 }
+
+/** 부원 모집 지원서. 로그인 없이 제출한다 (백엔드 web.applications 에 저장) */
+export interface ApplicationInput {
+  name: string
+  studentId: string
+  major: string
+  contact: string
+  motivation: string
+  /** 개인정보 수집·이용 동의 — true 가 아니면 서버가 거절한다 */
+  agreePrivacy: boolean
+}
+
+export const applicationApi = {
+  submit(input: ApplicationInput) {
+    return request<{ ok: boolean }>('/applications', { method: 'POST', body: JSON.stringify(input) })
+  },
+}
