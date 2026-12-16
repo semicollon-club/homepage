@@ -14,7 +14,7 @@ feature/* ──PR──▶ main ──(운영진 전용 PR)──▶ production
 
 - **`main`** = 통합·스테이징 브랜치. 병합돼도 실서비스에는 반영되지 않습니다
 - **`production`** = 실서비스. 운영진(org 소유자)만 main→production PR로 반영합니다
-- 백엔드 API(`api.semicollon.com`)는 별도 저장소 [semicollon-club/asahi](https://github.com/semicollon-club/asahi)의 `server/`에서 개발합니다
+- 백엔드 API는 별도 저장소 [semicollon-club/new_backend](https://github.com/semicollon-club/new_backend)에서 개발하고 Railway에 배포합니다
 
 ## 기본 원칙
 

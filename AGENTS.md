@@ -33,12 +33,13 @@ react-router가 아니라 **자체 구현 라우터**를 사용합니다:
 
 ## 백엔드 연동 — 로그인·API 호출 규칙
 
-백엔드(web-api)는 별도 저장소 semicollon-club/asahi의 `server/`에 있습니다. 이 저장소에서는 **호출만** 합니다.
+백엔드는 별도 저장소 semicollon-club/new_backend에 있고 Railway(`https://newbackend-production-c10dce94.up.railway.app`)에 배포됩니다. 이 저장소에서는 **호출만** 합니다.
 
 - API 호출은 반드시 `src/lib/api.ts` 경유 — 직접 `fetch`를 쓰지 마세요 (credentials·오류 처리·기본 URL이 거기 있습니다)
 - 로그인 상태는 `useAuth()` 훅으로 읽습니다 (`user`, `loading`, `login/register/logout`). 세션 쿠키는 httpOnly라 JS로 접근 불가 — 직접 다루려 하지 마세요
-- 새 API가 필요하면 프론트에서 우회 구현하지 말고, 백엔드(asahi 저장소 `server/`) 작업임을 안내하세요
-- 로컬 개발에서 로그인 기능까지 확인하려면 백엔드를 로컬(8788)로 띄우고 `.env.local`에 `VITE_API_URL=http://localhost:8788` — 기본값(실서비스 API)은 localhost origin을 CORS로 막습니다
+- 새 API가 필요하면 프론트에서 우회 구현하지 말고, 백엔드(new_backend 저장소) 작업임을 안내하세요
+- 백엔드 주소는 `VITE_API_URL`(Vercel 환경변수)로 정합니다. 미설정 시 `src/lib/api.ts`의 기본값(실서비스 Railway 주소)
+- 로컬 개발에서 로그인 기능까지 확인하려면 백엔드를 로컬(8788)로 띄우고 `.env.local`에 `VITE_API_URL=http://localhost:8788` — 실서비스 API는 `https://semicollon.com` 외 origin을 CORS로 막습니다
 
 ## 코드 구조와 컨벤션
 
