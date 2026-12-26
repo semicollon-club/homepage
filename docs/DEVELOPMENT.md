@@ -59,11 +59,13 @@ npm run lint
 
 프론트만 개발할 때는 이 절이 필요 없습니다. 로그인·회원 기능까지 로컬에서 확인하려면:
 
-1. [semicollon-club/asahi](https://github.com/semicollon-club/asahi) 저장소의 `server/`를 로컬로 실행 (`server/README.md` 참조, dev DB 접속 정보는 운영진에게)
-2. 이 저장소 루트에 `.env.local` 생성:
+1. [semicollon-club/new_backend](https://github.com/semicollon-club/new_backend) 저장소를 로컬로 실행 (`README.md` 참조, DB 접속 정보는 운영진에게)
+2. 백엔드 주소가 기본값(`http://localhost:8788`)과 다르면 이 저장소 루트에 `.env.local` 생성:
 
 ```
 VITE_API_URL=http://localhost:8788
 ```
 
-기본값(미설정)은 실서비스 API `https://api.semicollon.com`를 바라보지만, localhost origin은 CORS로 차단되어 로그인은 동작하지 않습니다 — UI 확인용으로만 쓰세요.
+백엔드를 띄우지 않으면 비로그인 상태로 표시됩니다 — UI 확인은 그대로 할 수 있습니다.
+
+배포(Vercel)에서는 `VITE_API_URL`을 쓰지 않습니다. `/api/*` 요청을 `vercel.json`의 rewrites가 백엔드로 넘기므로, 백엔드 주소가 바뀌면 `vercel.json`을 고쳐 배포합니다.

@@ -1,7 +1,11 @@
 // 백엔드(web-api) 호출 클라이언트.
 // 세션은 httpOnly 쿠키로 오가므로 모든 요청에 credentials: 'include'가 필수다.
-// 로컬 개발에서 백엔드도 로컬로 띄웠다면 .env에 VITE_API_URL=http://localhost:8788 설정.
-export const API_URL: string = import.meta.env.VITE_API_URL || 'https://api.semicollon.com'
+// 배포에서는 항상 같은 도메인의 /api 로 부르고, Vercel 이 백엔드로 넘긴다 (실제 주소는 vercel.json 의 rewrites).
+// 다른 도메인을 직접 부르면 Safari 가 세션 쿠키를 막아 로그인이 풀리므로, 배포에서는 VITE_API_URL 을 쓰지 않는다.
+// 로컬 개발에서는 로컬 백엔드를 부른다. 주소가 다르면 .env.local 에 VITE_API_URL 설정.
+export const API_URL: string = import.meta.env.DEV
+  ? (import.meta.env.VITE_API_URL || 'http://localhost:8788').replace(/\/+$/, '')
+  : '/api'
 
 export interface ApiUser {
   id: string
@@ -54,5 +58,22 @@ export const authApi = {
       if (e instanceof ApiError && (e.status === 401 || e.status === 0)) return null
       throw e
     }
+  },
+}
+
+/** 부원 모집 지원서. 로그인 없이 제출한다 (백엔드 web.applications 에 저장) */
+export interface ApplicationInput {
+  name: string
+  studentId: string
+  major: string
+  contact: string
+  motivation: string
+  /** 개인정보 수집·이용 동의 — true 가 아니면 서버가 거절한다 */
+  agreePrivacy: boolean
+}
+
+export const applicationApi = {
+  submit(input: ApplicationInput) {
+    return request<{ ok: boolean }>('/applications', { method: 'POST', body: JSON.stringify(input) })
   },
 }
