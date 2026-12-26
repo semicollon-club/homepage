@@ -1,9 +1,11 @@
 // 백엔드(web-api) 호출 클라이언트.
 // 세션은 httpOnly 쿠키로 오가므로 모든 요청에 credentials: 'include'가 필수다.
-// 배포에서는 Vercel 환경변수 VITE_API_URL 로 백엔드 주소를 넣는다 (빌드 때 코드에 박히므로 바꾸면 재배포 필요).
-// 로컬 개발에서 백엔드도 로컬로 띄웠다면 .env.local 에 VITE_API_URL=http://localhost:8788 설정.
-// 끝 슬래시는 지운다 — 'https://x.app/' 로 넣으면 'https://x.app//auth/me' 가 되어 404 가 난다.
-export const API_URL: string = (import.meta.env.VITE_API_URL || 'https://newbackend-production-c10dce94.up.railway.app').replace(/\/+$/, '')
+// 배포에서는 항상 같은 도메인의 /api 로 부르고, Vercel 이 백엔드로 넘긴다 (실제 주소는 vercel.json 의 rewrites).
+// 다른 도메인을 직접 부르면 Safari 가 세션 쿠키를 막아 로그인이 풀리므로, 배포에서는 VITE_API_URL 을 쓰지 않는다.
+// 로컬 개발에서는 로컬 백엔드를 부른다. 주소가 다르면 .env.local 에 VITE_API_URL 설정.
+export const API_URL: string = import.meta.env.DEV
+  ? (import.meta.env.VITE_API_URL || 'http://localhost:8788').replace(/\/+$/, '')
+  : '/api'
 
 export interface ApiUser {
   id: string
