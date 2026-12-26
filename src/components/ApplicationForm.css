@@ -1,0 +1,51 @@
+/* 지원서 카드 — 로그인 카드(auth-card)와 같은 흰 면 + 1px 검정 테두리 */
+.apply-card {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-frame);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* 짧은 칸 두 개를 한 줄에, 좁은 화면에서는 한 칸씩 */
+.apply-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-md);
+}
+
+.apply-field { display: grid; gap: var(--space-xs); min-width: 0; }
+.apply-field > span { font: 700 12px/1.2 var(--font-ui); text-transform: uppercase; }
+.apply-textarea { min-height: 160px; resize: vertical; line-height: 1.55; }
+.apply-count { justify-self: end; font: 12px/1.2 var(--font-ui); }
+
+.apply-privacy {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-frame);
+  background: var(--tint, var(--color-canvas));
+  font-size: 14px;
+  line-height: 1.5;
+}
+.apply-privacy legend { padding: 0 var(--space-xs); font: 700 13px/1.2 var(--font-ui); }
+.apply-privacy dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-xs) var(--space-md);
+  margin: 0;
+}
+.apply-privacy dt { font: 700 13px/1.5 var(--font-ui); }
+.apply-privacy dd { margin: 0; }
+
+.apply-check { display: flex; align-items: flex-start; gap: var(--space-sm); font: 700 14px/1.4 var(--font-ui); cursor: pointer; }
+.apply-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--color-frame); }
+
+.apply-error { color: var(--color-primary); font: 700 14px/1.4 var(--font-ui); }
+.apply-submit { justify-self: stretch; }
+.apply-submit:disabled { cursor: wait; }
+
+.apply-done { line-height: 1.6; }
+.apply-done-title { font: 700 18px/1.3 var(--font-ui); }
