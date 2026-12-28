@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { operations } from '../lib/operations'
 import { useAuth } from '../hooks/useAuth'
 import { navigate } from '../lib/navigation'
 import { ApiError } from '../lib/api'
@@ -68,6 +69,18 @@ function Credentials({ registerMode }: { registerMode: boolean }) {
   </>
 }
 
+function OperationsLink() {
+  const [allowed, setAllowed] = useState(false)
+  useEffect(() => {
+    let active = true
+    operations.access().then(result => {
+      if (active) setAllowed(result.allowed === true)
+    }).catch(() => { /* Older API or an account without operator access. */ })
+    return () => { active = false }
+  }, [])
+  return allowed ? <Link className="underline" to="/ops">Operations</Link> : null
+}
+
 export default function LoginPage() {
   const { user, loading, logout } = useAuth()
   const [error, setError] = useState(false)
@@ -83,6 +96,7 @@ export default function LoginPage() {
         <p className="quiet">@{user.username}</p>
         <div className="actions">
           <Link className="primary" to="/activities">Work <Arrow direction="next" /></Link>
+          <OperationsLink key={user.id} />
           <button onClick={() => logout().then(() => navigate('/login', true)).catch(() => setError(true))} className="underline">Sign out</button>
         </div>
         {error && <p className="error" role="alert">Couldn’t sign out. Please try again.</p>}

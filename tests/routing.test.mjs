@@ -33,5 +33,5 @@ test('SPA fallback never handles API requests', () => {
   assert.equal(fallback.length, 1)
   const path = new RegExp('^' + fallback[0].source + '$')
   for (const url of ['/api', '/api/health', '/api/auth/me']) assert.equal(path.test(url), false)
-  for (const url of ['/', '/activities/asahi', '/login']) assert.equal(path.test(url), true)
+  for (const url of ['/', '/activities/asahi', '/login', '/ops']) assert.equal(path.test(url), true)
 })
