@@ -1,0 +1,21 @@
+.asahi .quiet { max-width: 30ch; margin: 18px 0; }
+.asahi-panel { padding: 0 4cqw; }
+.asahi-intro { display: grid; justify-items: center; gap: 24px; padding: 6cqw 0 8cqw; }
+.asahi .glyph { width: clamp(66px, 8cqw, 100px); color: var(--color-spot); }
+.asahi .glyph path:first-child { animation: sunrise 1.8s ease-in-out 2 alternate; }
+@keyframes sunrise { to { transform: translateY(-5px); } }
+.asahi h3 { font-size: clamp(21px, 2.4cqw, 32px); letter-spacing: -.04em; line-height: 1.15; }
+.asahi article { padding: 22px 0; }
+.asahi article a { margin: 16px 20px 0 0; }
+.asahi-panel .bar { padding: 6px 0 17px; gap: 28px; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 0 23px; margin: 24px 0 6px; font-size: 15px; }
+.suggestions button { min-height: 38px; color: var(--color-quiet); }
+.asahi form { display: flex; border: 1px solid var(--color-ink); }
+.asahi input { padding: 15px; flex: 1; outline: 0; font-size: 18px; }
+.asahi form:focus-within { outline: 2px solid var(--color-focus); }
+.asahi form button { font-size: 24px; padding: 14px; }
+@media (max-width: 700px) {
+  .asahi-panel { padding: 0; }
+  .asahi .quiet { max-width: none; }
+  .asahi-intro { padding-top: 14cqw; }
+}

@@ -27,14 +27,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`${API_URL}${path}`, {
       credentials: 'include',
+      signal: AbortSignal.timeout?.(15000),
       headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
       ...init,
     })
   } catch {
-    throw new ApiError('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.', 0)
+    throw new ApiError('Couldn’t reach the server. Please try again.', 0)
   }
-  const body = (await res.json().catch(() => ({}))) as { error?: string }
-  if (!res.ok) throw new ApiError(body.error ?? '요청에 실패했어요.', res.status)
+  const body = await res.json().catch(() => null)
+  if (!res.ok) throw new ApiError(body?.error ?? 'Request failed.', res.status)
+  if (!body || typeof body !== 'object') throw new ApiError('Unexpected response.', 502)
   return body as T
 }
 
@@ -73,6 +75,9 @@ export interface ApplicationInput {
 }
 
 export const applicationApi = {
+  status() {
+    return request<{ open: boolean; cohort: string }>('/applications/status')
+  },
   submit(input: ApplicationInput) {
     return request<{ ok: boolean }>('/applications', { method: 'POST', body: JSON.stringify(input) })
   },

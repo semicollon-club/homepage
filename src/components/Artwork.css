@@ -1,0 +1,36 @@
+.glyph {
+  width: clamp(33px, 5.1cqw, 60px);
+  height: auto;
+  overflow: visible;
+  transition: color .2s ease;
+}
+:is(.glyph, .poster):is(.matrix, .sun, .bars) > * { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.22,.6,.32,1); }
+.work-row:is(:hover,:focus-within) .glyph { color: var(--color-spot); }
+.work-row:is(:hover,:focus-within) .matrix rect:nth-child(3n) { transform: rotate(45deg) scale(.75); }
+.work-row:is(:hover,:focus-within) .sun path:first-child { transform: translateY(-5px); }
+.work-row:is(:hover,:focus-within) .bars rect:nth-child(odd) { transform: translateY(-6px); }
+.poster { display: block; width: 100%; overflow: hidden; background: var(--color-ice); color: var(--color-focus); }
+.poster:is(.sun,.mark) { background: var(--color-peach); color: var(--color-spot); }
+.poster:is(.bars,.checks) { background: var(--color-lime); color: var(--color-leaf); }
+.poster .sky { fill: var(--color-peach); }
+.poster .ink { fill: var(--color-ink); }
+@property --tile-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+/* A square's bounds grow by cos(a) + sin(a) during a quarter turn.
+   Fit each moving tile to its own cell, including when the pointer reverses. */
+.poster.matrix > g {
+  --tile-scale: calc(1 / (cos(var(--tile-turn)) + sin(var(--tile-turn))));
+  transform: rotate(calc(var(--tile-direction, 1) * var(--tile-turn))) scale(var(--tile-scale));
+  transition: --tile-turn .85s cubic-bezier(.22,.6,.32,1);
+}
+.poster.matrix > g:nth-child(odd) { --tile-direction: -1; }
+.poster.matrix:hover > g { --tile-turn: 90deg; }
+.poster.sun:hover > circle { transform: translateY(-21px); }
+.poster.sun:hover > rect:not(.ink):nth-child(even) { transform: translateX(21px); }
+.poster.sun:hover > rect:not(.ink):nth-child(odd) { transform: translateX(-21px); }
+.poster.bars rect { transform-origin: bottom; }
+.poster.bars:hover rect:nth-child(even) { transform: scaleY(.6); }
+.poster.bars:hover rect:nth-child(odd) { transform: scaleY(1.16); }

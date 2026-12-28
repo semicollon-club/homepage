@@ -1,0 +1,23 @@
+.lab .page-title { font-size: clamp(48px, 7.8cqw, 110px); }
+.lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; }
+.plot { min-width: 0; }
+.plot svg { width: 100%; background: var(--color-lime); fill: var(--color-leaf); }
+.plot .active { fill: var(--color-spot); }
+.plot text { font: 18px var(--font-mono); }
+.plot .spread { margin-top: 8px; font-size: 15px; }
+.lab-tools, .lab-position { display: flex; align-items: center; gap: 10px 24px; }
+.lab-position { margin-top: 32px; }
+.lab-position input { flex: 1; accent-color: var(--color-ink); min-height: 36px; }
+.lab-position .mono { min-width: 8ch; text-align: right; }
+.lab-tools { flex-wrap: wrap; margin: 14px 0 22px; }
+.lab-tools button { min-height: 42px; min-width: 28px; justify-content: center; }
+.lab-tools button:disabled { cursor: default; opacity: .4; }
+.lab-tools .primary { min-width: 100px; }
+@media (max-width: 700px) {
+  .lab-grid { grid-template-columns: 1fr; gap: 24px; }
+  .lab .page-title { margin: 20px 0 30px; }
+  .plot svg { max-height: 18svh; }
+  .lab-position { margin-top: 12px; }
+  .lab-tools { gap: 5px 18px; }
+  .lab-tools .primary { min-width: 81px; }
+}

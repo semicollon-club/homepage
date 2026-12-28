@@ -1,34 +1,76 @@
-/* 홈 화면 — 앱 아이콘 격자. 모바일 3열, 넓은 화면 6열 */
-.app-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-lg) var(--space-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.identity { margin-block: min(3.8cqw, 5svh) min(5.4cqw, 6svh); }
+.wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: min(2cqw, 2.6svh);
 }
-
-@media (min-width: 640px) {
-  .app-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.wordmark h1 {
+  font: 400 20.9cqw/.94 var(--font-serif);
+  letter-spacing: -.023em;
+  white-space: nowrap;
+  margin-left: -.054em;
 }
-
-.app-icon {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-s);
-  color: var(--color-ink);
-  font: 700 12px/1.2 var(--font-ui);
-  text-align: center;
-  text-decoration: none;
+.wordmark .mark {
+  width: 9.25cqw;
+  /* The dot rises past the viewBox on entry and hover. Keep the logo's layout box fixed. */
+  overflow: visible;
+  color: var(--color-spot);
+  margin-right: -.68cqw;
+  transform: translateY(.92cqw);
 }
-
-/* 앱마다 제 틴트로 채운 타일 + 스티커처럼 2px 하드 섀도 */
-.app-icon-tile {
+.wordmark circle {
+  transition: transform .38s cubic-bezier(.25,.6,.2,1);
+  animation: settle .75s ease-out;
+}
+.wordmark:hover circle { transform: translateY(-7px); }
+@keyframes settle { from { transform: translateY(-12px); } 60% { transform: translateY(3px); } }
+.club-line {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: clamp(14px, 1.26cqw, 17px);
+  line-height: 1.25;
+  letter-spacing: -.018em;
+}
+.campus { color: var(--color-quiet); padding-right: 20px; border-right: 1px solid var(--color-rule); }
+.club-line a { gap: 10px; }
+.home-grid {
   display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border: 1px solid var(--color-frame);
-  background: var(--tint);
-  box-shadow: 2px 2px 0 var(--color-frame);
+  grid-template-columns: 24% minmax(0, 1fr);
+  column-gap: 6%;
+  border-top: 1px solid var(--color-ink);
+  --home-row: clamp(78px, min(8.2cqw, 11.2svh), 112px);
+  --section-size: clamp(29px, 3.05cqw, 44px);
+}
+.home-grid h2 {
+  font: 400 var(--section-size)/1.1 var(--font-serif);
+  letter-spacing: -.038em;
+}
+.gallery { margin-top: clamp(74px, 8.4cqw, 116px); }
+.gallery-bar { display: flex; flex-direction: column; align-items: start; }
+.gallery h2 { display: flex; align-items: center; min-height: var(--home-row); }
+.gallery-controls { display: flex; align-items: center; gap: 12px; margin-left: -10px; }
+.gallery-controls button { justify-content: center; width: 44px; height: 44px; font-size: 20px; }
+.gallery-caption { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.gallery-copy h3 { font: 400 clamp(40px, 4cqw, 58px)/1 var(--font-serif); letter-spacing: -.04em; }
+.gallery-copy p { margin: 14px 0 24px; font-size: clamp(16px, 1.42cqw, 19px); line-height: 1.4; max-width: 30ch; }
+.gallery-print { align-self: start; margin-top: calc(var(--home-row) / 2 - var(--section-size) * .35); }
+@media (max-width: 900px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr); border: 0; }
+  .home-grid h2 { font-size: clamp(26px, 4.8cqw, 34px); }
+  .gallery-bar { flex-direction: row; justify-content: space-between; align-items: center; }
+  .gallery h2 { min-height: 0; }
+  .gallery-caption { display: contents; }
+  .gallery-copy { grid-row: 3; }
+  .gallery-print { margin: 12px 0 20px; }
+  .gallery-copy p { margin: 8px 0 15px; max-width: 44ch; }
+}
+@media (max-width: 700px) {
+  .wordmark { padding-bottom: 4cqw; }
+  .gallery { margin-top: 13cqw; }
+  .club-line { flex-wrap: wrap; gap: 10px; font-size: 14px; }
+  .campus { color: var(--color-ink); border: 0; padding: 0; width: 100%; }
+  .club-line a { gap: 7px; color: var(--color-quiet); }
+  .identity { margin-block: 10cqw 12cqw; }
 }
