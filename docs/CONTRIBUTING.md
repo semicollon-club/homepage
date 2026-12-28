@@ -3,18 +3,19 @@
 여러 부원이 함께 작업하기 위한 Git 워크플로우와 규칙입니다.
 **작업 전에 반드시 이 문서를 읽고 따르세요.** (AI 에이전트는 저장소 루트의 `AGENTS.md`가 진입 문서입니다)
 
-## 브랜치 구조 — 스테이징과 실서비스가 나뉘어 있습니다
+## 브랜치 구조 — 개발 사이트와 실서비스가 나뉘어 있습니다
 
 ```
 feature/* ──PR──▶ main ──(운영진 전용 PR)──▶ production
                    │                           │
-             Vercel Preview               semicollon.com
-             (스테이징 확인용)             (실서비스 자동 배포)
+           dev.semicollon.com             semicollon.com
+             (개발 사이트)                 (실서비스)
 ```
 
-- **`main`** = 통합·스테이징 브랜치. 병합돼도 실서비스에는 반영되지 않습니다
+- **`main`** = 통합 브랜치. 병합하면 개발 사이트 https://dev.semicollon.com 에 배포되고, 실서비스에는 반영되지 않습니다
 - **`production`** = 실서비스. 운영진(org 소유자)만 main→production PR로 반영합니다
-- 백엔드 API는 별도 저장소 [semicollon-club/new_backend](https://github.com/semicollon-club/new_backend)에서 개발하고 Railway에 배포합니다
+- 백엔드 API는 별도 저장소 [semicollon-club/new_backend](https://github.com/semicollon-club/new_backend)에서 개발하고 동아리 서버에 배포합니다. 개발 사이트와 실서비스는 백엔드와 DB도 따로 씁니다. 개발 사이트에는 실제 개인정보를 넣지 마세요
+- PR마다 생기는 미리보기 주소(`*.vercel.app`)에서는 화면을 확인하고, 로그인은 개발 사이트에서 확인합니다
 
 ## 기본 원칙
 
@@ -40,7 +41,7 @@ npm run build    # 타입 검사 포함
 # 4. 커밋·푸시 → GitHub에서 main 대상 PR 생성 → 리뷰 → 병합
 ```
 
-병합되면 Vercel Preview/스테이징에서 확인할 수 있고, 운영진이 모아서 production에 릴리스합니다.
+병합되면 개발 사이트에서 확인할 수 있고, 운영진이 모아서 production에 릴리스합니다.
 
 ## 브랜치 이름 규칙
 

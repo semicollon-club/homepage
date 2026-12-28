@@ -33,7 +33,7 @@ react-router가 아니라 **자체 구현 라우터**를 사용합니다:
 
 ## 백엔드 연동 — 로그인·API 호출 규칙
 
-백엔드는 별도 저장소 semicollon-club/new_backend에 있고 동아리 원격 서버에서 실행됩니다 (Tailscale Funnel 로 공개, 주소는 `vercel.json`). 이 저장소에서는 **호출만** 합니다.
+백엔드는 별도 저장소 semicollon-club/new_backend에 있고 동아리 서버에서 실행됩니다 (Tailscale Funnel 로 공개, 주소는 `vercel.json`). `semicollon.com` 은 운영 백엔드로, `dev.semicollon.com` 과 미리보기 주소(`*.vercel.app`)는 개발 백엔드로 연결되며 DB 도 서로 다릅니다. 이 저장소에서는 **호출만** 합니다.
 
 - API 호출은 반드시 `src/lib/api.ts` 경유 — 직접 `fetch`를 쓰지 마세요 (credentials·오류 처리·기본 URL이 거기 있습니다)
 - 로그인 상태는 `useAuth()` 훅으로 읽습니다 (`user`, `loading`, `login/register/logout`). 세션 쿠키는 httpOnly라 JS로 접근 불가 — 직접 다루려 하지 마세요
@@ -85,11 +85,11 @@ npm run build   # tsc -b + vite build
 ```
 feature/* ──PR──▶ main ──(운영자 전용 PR)──▶ production
                    │                          │
-              Vercel Preview             Vercel 실서비스
-              (스테이징 확인용)           (자동 배포)
+             dev.semicollon.com          semicollon.com
+              (개발 사이트)                (실서비스)
 ```
 
-main 병합 = 스테이징 반영이며 실서비스에는 영향이 없습니다. 실서비스 반영을 요청받으면 직접 하지 말고 "운영자가 main→production PR로 진행해야 한다"고 안내하세요.
+main 병합 = 개발 사이트 반영이며 실서비스에는 영향이 없습니다. 실서비스 반영을 요청받으면 직접 하지 말고 "운영자가 main→production PR로 진행해야 한다"고 안내하세요.
 
 ## 작업 범위 원칙
 

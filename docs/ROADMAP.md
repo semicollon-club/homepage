@@ -147,3 +147,4 @@
 
 - 2026-12-28 영문 Index 홈과 평면 그래픽 적용. 공개 작품은 `src/data/activities.ts`에서 관리하고 상세 주소와 실행 주소를 분리한다. Asahi는 공개 자료 검색부터 제공한다.
 - 2026-12-28 운영 연결 정보 갱신. Vercel은 `/api/*`를 미니 PC로 전달하며 `VITE_API_URL`은 로컬 개발에서 사용한다.
+- 2026-12-28 백엔드와 DB를 동아리 서버로 이전. `main`은 `dev.semicollon.com`과 개발 DB, `production`은 `semicollon.com`과 운영 DB를 쓴다. DB 구조는 new_backend의 `db/migrations`에서 PR로 관리한다.
