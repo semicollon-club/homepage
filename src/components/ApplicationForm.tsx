@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { privacyNotice } from '../data/recruit'
+import { privacy, privacyNotice } from '../data/recruit'
 import { ApiError, applicationApi } from '../lib/api'
 import type { ApplicationInput } from '../lib/api'
+import Arrow from './Arrow'
 import './ApplicationForm.css'
 
 type Fields = Omit<ApplicationInput, 'agreePrivacy'>
@@ -11,7 +12,7 @@ const EMPTY: Fields = { name: '', studentId: '', major: '', contact: '', motivat
 const MOTIVATION_MAX = 2000
 
 /** 부원 모집 지원서 — 로그인 없이 제출. 검증 규칙은 백엔드(new_backend applications)와 같습니다 */
-function ApplicationForm() {
+export default function ApplicationForm({ onClosed }: { onClosed: () => void }) {
   const [fields, setFields] = useState<Fields>(EMPTY)
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -23,130 +24,78 @@ function ApplicationForm() {
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()
+    if (submitting) return
     setError(null)
+    if (!fields.major.trim() || !fields.name.trim() || !fields.motivation.trim()) {
+      setError('Please complete all fields.')
+      return
+    }
+    const contact = fields.contact.trim()
+    if (!/^01[016789]-?\d{3,4}-?\d{4}$/.test(contact) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+      setError('Use an email address or Korean mobile number.')
+      return
+    }
     setSubmitting(true)
     try {
-      await applicationApi.submit({ ...fields, agreePrivacy: agreed })
+      const result = await applicationApi.submit({ ...fields, agreePrivacy: agreed })
+      if (!result.ok) throw new Error('Submission failed.')
       setDone(true)
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : '문제가 발생했어요. 다시 시도해 주세요.')
+    } catch (err) {
+      const status = err instanceof ApiError ? err.status : 0
+      if (status === 409) onClosed()
+      else if (status === 429) setError('Too many attempts. Please wait ten minutes before trying again.')
+      else if (status === 400) setError('Check your student ID and contact details, then try again.')
+      else setError('We couldn’t confirm receipt. Your answers are still on this page.')
     } finally {
       setSubmitting(false)
     }
   }
 
-  if (done) {
-    return (
-      <div className="apply-card apply-done" role="status">
-        <p className="apply-done-title">지원서가 접수됐어요.</p>
-        <p>
-          {fields.name}님, 세미콜론에 관심 가져 주셔서 고마워요. 남겨 주신 연락처({fields.contact})로 다음 일정을
-          안내드릴게요.
-        </p>
-      </div>
-    )
-  }
+  if (done) return <div className="prose" role="status">
+    <h2>Application received</h2>
+    <p>We’ll send the next steps to {fields.contact}.</p>
+  </div>
 
-  return (
-    <form className="apply-card apply-form" onSubmit={onSubmit}>
-      <div className="apply-row">
-        <label className="apply-field">
-          <span>이름</span>
-          <input
-            className="text-input"
-            value={fields.name}
-            onChange={update('name')}
-            required
-            maxLength={50}
-            autoComplete="name"
-          />
-        </label>
-        <label className="apply-field">
-          <span>학번</span>
-          <input
-            className="text-input"
-            value={fields.studentId}
-            onChange={update('studentId')}
-            placeholder="숫자만"
-            required
-            inputMode="numeric"
-            pattern="\d{6,12}"
-            title="학번은 숫자 6~12자리로 입력해 주세요."
-            maxLength={12}
-          />
-        </label>
-      </div>
-
-      <div className="apply-row">
-        <label className="apply-field">
-          <span>전공(학과)</span>
-          <input
-            className="text-input"
-            value={fields.major}
-            onChange={update('major')}
-            placeholder="예: 컴퓨터공학과"
-            required
-            maxLength={50}
-          />
-        </label>
-        <label className="apply-field">
-          <span>연락처</span>
-          <input
-            className="text-input"
-            value={fields.contact}
-            onChange={update('contact')}
-            placeholder="010-1234-5678 또는 이메일"
-            required
-            maxLength={100}
-            autoComplete="tel"
-          />
-        </label>
-      </div>
-
-      <label className="apply-field">
-        <span>자기소개 · 지원 동기</span>
-        <textarea
-          className="text-input apply-textarea"
-          value={fields.motivation}
-          onChange={update('motivation')}
-          placeholder="나를 소개하는 이야기를 편하게 들려주세요. 해보고 싶은 것, 관심 있는 분야 무엇이든 좋아요."
-          required
-          maxLength={MOTIVATION_MAX}
-          rows={7}
-        />
-        <small className="apply-count" aria-live="polite">
-          {fields.motivation.length} / {MOTIVATION_MAX}
-        </small>
+  return <form className="fields application" onSubmit={onSubmit}>
+    <div className="form-pair">
+      <label>Full name
+        <input value={fields.name} onChange={update('name')} required maxLength={50} autoComplete="name" />
       </label>
-
-      <fieldset className="apply-privacy">
-        <legend>개인정보 수집·이용 동의 (필수)</legend>
-        <dl>
-          <dt>목적</dt>
-          <dd>{privacyNotice.purpose}</dd>
-          <dt>항목</dt>
-          <dd>{privacyNotice.items}</dd>
-          <dt>보유 기간</dt>
-          <dd>{privacyNotice.retention}</dd>
-        </dl>
+      <label>Student ID
+        <input value={fields.studentId} onChange={update('studentId')} required inputMode="numeric"
+          pattern="\d{6,12}" maxLength={12} title="6–12 digits" placeholder="6–12 digits" />
+      </label>
+    </div>
+    <div className="form-pair">
+      <label>Major
+        <input value={fields.major} onChange={update('major')} required maxLength={50} />
+      </label>
+      <label>Email or mobile number
+        <input value={fields.contact} onChange={update('contact')} required maxLength={100} />
+      </label>
+    </div>
+    <label>Introduction
+      <textarea rows={4} maxLength={MOTIVATION_MAX} value={fields.motivation} onChange={update('motivation')}
+        placeholder="What would you like to study or build?" required />
+      <small>{fields.motivation.length} / {MOTIVATION_MAX}</small>
+    </label>
+    <div className="privacy">
+      {privacy.map(text => <p key={text}>{text}</p>)}
+      <details lang="ko">
+        <summary>개인정보 수집·이용 안내</summary>
+        <p>목적 — {privacyNotice.purpose}</p>
+        <p>항목 — {privacyNotice.items}</p>
+        <p>보유 기간 — {privacyNotice.retention}</p>
         <p>{privacyNotice.refusal}</p>
-        <label className="apply-check">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} required />
-          <span>위 내용을 확인했고, 개인정보 수집·이용에 동의합니다.</span>
-        </label>
-      </fieldset>
-
-      {error && (
-        <p className="apply-error" role="alert">
-          {error}
-        </p>
-      )}
-
-      <button className="btn btn-primary apply-submit" type="submit" disabled={submitting}>
-        {submitting ? '보내는 중…' : '지원서 제출하기'}
-      </button>
-    </form>
-  )
+      </details>
+    </div>
+    <label className="consent">
+      <input type="checkbox" required checked={agreed} onChange={event => setAgreed(event.target.checked)} />
+      I agree to the collection and use of my personal information as described above.
+    </label>
+    {error && <p role="alert" className="error">{error}</p>}
+    <button className="primary" type="submit" disabled={submitting}>
+      {submitting ? 'Submitting…' : 'Submit application'} <Arrow direction="next" />
+    </button>
+  </form>
 }
-
-export default ApplicationForm

@@ -1,35 +1,66 @@
-/* 화면 전체가 하나의 기기입니다. 문서(body)는 스크롤하지 않고,
-   홈 화면과 앱 창 본문이 각자 스크롤됩니다 (lib/scroll.ts). */
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
+.frame {
+  width: min(91.4%, 1360px);
+  margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
 }
-
-.os {
+.skip { position: fixed; top: -100px; left: 4vw; z-index: 2; padding: 10px; background: var(--color-paper); }
+.skip:focus { top: 8px; }
+main { flex: 1; min-width: 0; }
+.masthead, footer {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100vh;
-  height: 100dvh;
-  border: var(--frame-width) solid var(--color-frame);
-  background: var(--color-frame);
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  padding: 20px 0;
+  font-size: clamp(14px, 1.5cqw, 17px);
+  letter-spacing: -.025em;
+  line-height: 1.1;
+  border-bottom: 1px solid var(--color-line);
 }
-
-.os-screen {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-canvas);
+.brand { justify-self: start; font-size: clamp(13px, 1.32cqw, 16px); gap: 11px; line-height: 1.08; }
+.brand .mark { height: 2em; }
+.brand:hover { text-decoration: none; }
+.brand:hover .mark { color: var(--color-spot); }
+.frame nav, .tools { display: flex; gap: clamp(16px, 3.3cqw, 48px); align-items: center; }
+.frame :is(nav, .tools) > * { min-height: 36px; }
+.tools, footer button { justify-self: end; }
+.apply { font-weight: 500; gap: 8px; }
+@media (min-width: 701px) {
+  .tools { gap: clamp(20px, 2.5cqw, 34px); }
+  .tools .apply { padding: 0 16px; min-height: 40px; background: var(--color-ink); color: var(--color-paper); }
+  .apply:hover { text-decoration: none; }
+  .masthead nav a, .tools .desktop { position: relative; text-decoration: none; }
+  .masthead nav a::after, .tools .desktop::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 3px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .22s ease;
+  }
+  .masthead :is(nav a, .tools .desktop):is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
 }
-
-.os-main {
-  position: absolute;
-  inset: 0;
+.frame .mobile { display: none; }
+footer { margin-top: clamp(80px, 10cqw, 155px); padding: 25px 0; border-top: 1px solid var(--color-line); border-bottom: 0; font-size: 15px; }
+footer .brand .mark { height: 1.45em; }
+@media (min-width: 901px) and (max-height: 780px) {
+  .masthead { padding-block: 14px; }
 }
-
-.home-screen {
-  position: absolute;
-  inset: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
+@media (max-width: 700px) {
+  .frame .desktop { display: none; }
+  .frame .mobile { display: flex; }
+  .masthead, footer { grid-template-columns: auto 1fr; padding: 10px 0; }
+  .brand { gap: 6px; font-size: 15px; }
+  .brand .mark { height: 1.5em; }
+  .tools { gap: 4vw; }
+  .apply { gap: 4px; font-weight: 600; }
+  #mobile-menu { grid-column: 1 / -1; display: grid; gap: 0; font-size: 22px; }
+  #mobile-menu a { padding: 12px 0; border-top: 1px solid var(--color-line); }
+  footer { font-size: 14px; padding: 18px 0; }
+  footer nav { grid-row: 2; grid-column: 1 / -1; gap: 26px; }
 }

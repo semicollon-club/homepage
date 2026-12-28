@@ -1,83 +1,101 @@
-import { useEffect, useState, type ReactElement } from 'react'
+import { useEffect, useLayoutEffect, useState, type ComponentType } from 'react'
 import App from './App'
 import Layout from './layouts/Layout'
 import AboutPage from './pages/AboutPage'
 import ActivitiesPage from './pages/ActivitiesPage'
+import ActivityPage from './pages/ActivityPage'
+import AsahiPage from './pages/AsahiPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import OrganizationPage from './pages/OrganizationPage'
 import RecruitPage from './pages/RecruitPage'
 import SchedulePage from './pages/SchedulePage'
-import { findApp } from './data/apps'
-import { LOCATION_CHANGE_EVENT } from './lib/navigation'
-
-const SITE_NAME = '세미콜론 ; 청운대학교 코딩 동아리'
+import SortingLabPage from './pages/SortingLabPage'
+import { bySlug } from './lib/work'
+import { locationKey, LOCATION_CHANGE_EVENT } from './lib/navigation'
 
 interface Route {
-  Component: () => ReactElement
+  Component: ComponentType
   title: string
 }
 
-/** 새 페이지(앱)는 여기에 경로와 타이틀을 등록하고, src/data/apps.ts 에 아이콘·틴트를 추가하세요. */
 const routes: Record<string, Route> = {
-  '/': { Component: App, title: SITE_NAME },
-  '/about': { Component: AboutPage, title: `동아리 소개 | ${SITE_NAME}` },
-  '/activities': { Component: ActivitiesPage, title: `활동 | ${SITE_NAME}` },
-  '/schedule': { Component: SchedulePage, title: `일정 | ${SITE_NAME}` },
-  '/organization': { Component: OrganizationPage, title: `조직도 | ${SITE_NAME}` },
-  '/recruit': { Component: RecruitPage, title: `지원 안내 | ${SITE_NAME}` },
-  '/login': { Component: LoginPage, title: `로그인 | ${SITE_NAME}` },
+  '/': { Component: App, title: 'Chungwoon University Coding Club' },
+  '/about': { Component: AboutPage, title: 'About' },
+  '/activities/algorithms/demo': { Component: SortingLabPage, title: 'Sorting Lab' },
+  '/activities': { Component: ActivitiesPage, title: 'Work' },
+  '/schedule': { Component: SchedulePage, title: 'Calendar' },
+  '/organization': { Component: OrganizationPage, title: 'People' },
+  '/recruit': { Component: RecruitPage, title: 'Apply' },
+  '/login': { Component: LoginPage, title: 'Account' },
+  '/asahi': { Component: AsahiPage, title: 'Asahi' },
 }
 
-/** 섹션이 앱으로 나뉘면서 바뀐 옛 주소 → 새 주소 */
-const legacyRedirects: Record<string, string> = {
+const redirects: Record<string, string> = {
   '/about#program': '/activities',
   '/about#rhythm': '/schedule',
   '/#about': '/about',
-  '/#process': '/recruit',
-  '/#faq': '/recruit',
+  '/#apply': '/recruit#apply',
+  '/#process': '/recruit#process',
+  '/#faq': '/recruit#faq',
 }
 
-const getLocationKey = () => window.location.pathname + window.location.hash
-
-/** 옛 주소로 들어왔으면 주소창을 새 주소로 바꿉니다 (뒤로가기 기록은 남기지 않음) */
 function readLocation() {
-  const redirect = legacyRedirects[getLocationKey()]
-  if (redirect) window.history.replaceState(null, '', redirect)
-  return getLocationKey()
+  const redirect = redirects[location.pathname + location.hash]
+  if (redirect) history.replaceState(history.state, '', redirect)
+  return locationKey()
 }
 
-function Router() {
-  const [locationKey, setLocationKey] = useState(readLocation)
+export default function Router() {
+  const [key, setKey] = useState(readLocation)
+  const path = location.pathname.replace(/\/+$/, '') || '/'
+  const slug = /^\/activities\/([^/]+)$/.exec(path)?.[1]
+  const item = slug && bySlug(slug)
+  const route = routes[path]
+  const Page = route?.Component ?? NotFoundPage
+  const title = item ? item.title : route?.title ?? 'Page not found'
 
   useEffect(() => {
-    const onChange = () => setLocationKey(readLocation())
-    window.addEventListener('popstate', onChange)
-    window.addEventListener(LOCATION_CHANGE_EVENT, onChange)
+    const change = () => setKey(readLocation())
+    const prev = history.scrollRestoration
+    history.scrollRestoration = 'manual'
+    window.addEventListener('popstate', change)
+    window.addEventListener(LOCATION_CHANGE_EVENT, change)
+    window.addEventListener('hashchange', change)
     return () => {
-      window.removeEventListener('popstate', onChange)
-      window.removeEventListener(LOCATION_CHANGE_EVENT, onChange)
+      history.scrollRestoration = prev
+      window.removeEventListener('popstate', change)
+      window.removeEventListener(LOCATION_CHANGE_EVENT, change)
+      window.removeEventListener('hashchange', change)
     }
   }, [])
 
-  const path = window.location.pathname
-  const route = routes[path]
+  useLayoutEffect(() => {
+    document.title = path === '/' ? 'Semicolon — ' + title : title + ' — Semicolon'
+    const meta = document.querySelector('meta[name="description"]')
+    meta?.setAttribute('content', item ? item.summary : 'Semicolon, the coding club at Chungwoon University’s Incheon campus.')
+  }, [title, path, item])
 
-  // 타이틀 갱신, 해시가 있으면 그 섹션으로 스크롤 (홈 화면은 스크롤 위치를 그대로 둡니다)
-  useEffect(() => {
-    document.title = route ? route.title : `페이지를 찾을 수 없어요 | ${SITE_NAME}`
-    const id = decodeURIComponent(window.location.hash.slice(1))
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-  }, [locationKey, route])
+  // Changing search filters should never move focus away from the input.
+  const anchor = location.hash
+  useLayoutEffect(() => {
+    const saved = history.state
+    const section = anchor && document.getElementById(anchor.slice(1))
+    if (section) {
+      section.focus({ preventScroll: true })
+      section.scrollIntoView()
+    } else {
+      const focus = saved?.focus && document.getElementById(saved.focus)
+      const main = document.getElementById('main')
+      const target = focus || main
+      target?.focus({ preventScroll: true })
+      window.scrollTo(0, saved?.y ?? 0)
+    }
+  }, [path, anchor])
 
-  const Page = route ? route.Component : NotFoundPage
   return (
-    <Layout
-      path={path}
-      home={<App />}
-      app={path === '/' ? null : { key: path, info: findApp(path), content: <Page /> }}
-    />
+    <Layout path={path} locationKey={key}>
+      {item ? <ActivityPage key={item.slug} item={item} /> : <Page />}
+    </Layout>
   )
 }
-
-export default Router

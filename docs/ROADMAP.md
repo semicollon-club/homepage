@@ -24,15 +24,19 @@
 /                  랜딩 (요약 + 각 페이지 진입 허브)
 ├─ /about          동아리 소개
 ├─ /organization   조직도 ✅
-├─ /activities     활동 소개 (스터디·프로젝트·행사)
+├─ /activities     활동 검색과 프로젝트 아카이브
+│  ├─ /:slug       제작 기록
+│  └─ /algorithms/demo  정렬 실습
+├─ /schedule       일정
+├─ /asahi          공개 자료 Q&A
+├─ /login          로그인과 가입
 ├─ /recruit        가입 안내 (절차·FAQ·지원 버튼)
-├─ /projects       프로젝트 아카이브 (2차)
 ├─ /notice         공지·소식 (2차)
 ├─ /members        부원 소개 (2차, 본인 동의 필수)
 └─ 404             잘못된 주소 안내
 ```
 
-**아직 만들지 않는 것**: 로그인, 관리자 페이지, DB 연동. 프론트 단독 단계에서는 구글폼 링크와 `src/data/*.ts` 파일로 처리하고, **6단계 실험 트랙에서 백엔드와 함께 도입**합니다. (지금 데이터를 `src/data/`로 분리해두는 것이 나중에 API로 교체하는 자연스러운 진화 경로가 됩니다.)
+공개 자료는 `src/data`에서 편집한다. 로그인과 지원서 저장은 별도 백엔드를 사용한다. [활동 등록 안내](ARCHITECTURE.md#활동-등록)를 참고한다.
 
 ---
 
@@ -53,7 +57,7 @@
 - [x] 디자인 토큰 — 색상·폰트를 `index.css`의 CSS 변수로 정의, 이후 모든 스타일은 변수 사용
 - [x] 404 페이지 + 라우터 fallback 수정
 - [x] 라우트별 페이지 타이틀(`document.title`) 관리
-- [x] `index.html` 정리 (lang="ko", 기본 타이틀, 파비콘)
+- [x] `index.html` 정리 (lang="en", 기본 타이틀, 파비콘)
 - [x] 콘텐츠 데이터 분리 규칙 — `src/data/*.ts` (첫 적용: recruit)
 
 ## 2단계. 핵심 페이지 — 1인 1페이지 = 1브랜치 = 1PR (병렬 가능)
@@ -61,7 +65,7 @@
 - [x] 랜딩 재구성 — 상세 내용을 각 페이지로 이관하고 요약 + 진입점 역할로 다이어트
 - [ ] `/about` 동아리 소개 — 연혁, 지향점, 이름의 의미
 - [x] `/organization` 조직도
-- [x] `/activities` 활동 소개 — 스터디·프로젝트·행사 (행사 일정은 `/schedule`)
+- [x] `/activities` 활동 검색 — 스터디·프로젝트·연구 (행사 일정은 `/schedule`)
 - [x] `/recruit` 가입 안내 — 자격·절차·FAQ·지원 버튼
 - [x] `/login` 로그인·가입 — 백엔드 인증 연동, nav 로그인 상태 표시
 
@@ -69,7 +73,10 @@
 
 ## 3단계. 차별화 콘텐츠
 
-- [ ] `/projects` 프로젝트 아카이브 — 기수별 카드(스크린샷·스택·팀원·GitHub/데모 링크). **코딩 동아리의 핵심 자산**
+- [x] `/activities` 검색, 영구 기록, 외부 저장소와 내부 실습 연결
+- [x] `/asahi` 공개 자료 검색과 원문 연결
+- [ ] 부원 작성·운영진 검토 권한과 활동 게시 화면
+- [ ] Asahi 웹 대화 API와 공개 자료 범위 검토
 - [ ] `/notice` 공지·소식 — `src/data/notices.ts` 기반 (6단계에서 DB 전환 후보 1호)
 - [ ] `/members` 부원 소개 — ⚠️ 본인 동의받은 정보만 게시 (사진·실명 신중히)
 - [ ] 실제 콘텐츠·사진 반영
@@ -94,8 +101,8 @@
 
 실험 후보 (팀 논의로 선정·순서 결정):
 
-- [x] 백엔드 API 서버 — asahi 저장소 `server/` (Express 5 + TS), `api.semicollon.com`으로 배포
-- [x] DB 기틀 — Supabase `web` 스키마·최소권한 role, **마이그레이션 러너**(배포 시 운영 자동 적용), dev DB 분리. ID는 UUIDv4로 시작
+- [x] 세미콜론 미니 PC에서 `new_backend` 실행. Vercel의 `/api/*` 경로를 통해 연결
+- [x] Supabase Postgres의 `web` 스키마로 계정, 세션, 지원서 관리
 - [x] 회원 인증 — 회원가입/로그인 직접 구현 (bcrypt + DB 세션, httpOnly 쿠키)
 - [~] 보안 기초 — 환경변수 분리·role 권한 분리·CORS 허용목록·zod 검증 적용됨. 남은 실험: rate limit, CA 고정 TLS, 만료 세션 정리
 - [ ] 부원 전용 기능 — 로그인 후 공지 작성, 출석 체크 등 (실험에 실사용처를 부여)
@@ -115,12 +122,8 @@
 
 | 작업 | 담당 | 브랜치 예시 | 상태 |
 | --- | --- | --- | --- |
-| 1단계 기틀 전체 | - | `feature/layout-foundation` | 진행 중 |
-| 랜딩 재구성 | - | `feature/landing-slim` | 예정 (기틀 후) |
-| `/about` | - | `feature/about-page` | 예정 (기틀 후) |
-| `/activities` | - | `feature/activities-page` | 예정 (기틀 후) |
-| `/recruit` | - | `feature/recruit-page` | 예정 (기틀 후) |
-| `/projects` | - | `feature/projects-page` | 예정 |
+| 영문 홈, 활동 검색, 기록, Q&A와 실습 | - | `feature/semicolon-index` | 로컬 검증 |
+| 모집 상태 조회와 마감 처리 | - | `feature/recruitment-status` | 백엔드 로컬 검증 |
 | `/notice` | - | `feature/notice-page` | 예정 |
 | `/members` | - | `feature/members-page` | 예정 |
 | 6단계 실험 트랙 | 팀 논의 | - | 공개 페이지 안정화 후 |
@@ -141,3 +144,6 @@
 - 2026-10-07: 디자인 시스템을 Dell 1996(한국어 적응판)으로 교체하고 사이트를 레트로 OS 셸(상태바·내려오는 패널·홈 화면·앱 창·독)로 재구성 — `docs/DESIGN.md`
 - 2026-12-17: 백엔드를 새 저장소 semicollon-club/new_backend(Express 5 + TS, Supabase Postgres)로 교체 — Railway 배포(`https://newbackend-production-c10dce94.up.railway.app`), 프론트는 `VITE_API_URL`로 연결
 - 2026-12-17: 지원서를 구글폼 링크 대신 지원 안내 페이지(`/recruit#apply`)의 폼으로 받음 — 백엔드 `POST /applications` → Supabase `web.applications` (로그인 불필요, 개인정보 동의 필수). `VITE_SEMICOLON_APPLICATION_URL` 은 더 이상 쓰지 않음
+
+- 2026-12-28 영문 Index 홈과 평면 그래픽 적용. 공개 작품은 `src/data/activities.ts`에서 관리하고 상세 주소와 실행 주소를 분리한다. Asahi는 공개 자료 검색부터 제공한다.
+- 2026-12-28 운영 연결 정보 갱신. Vercel은 `/api/*`를 미니 PC로 전달하며 `VITE_API_URL`은 로컬 개발에서 사용한다.

@@ -1,81 +1,83 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import ApplicationForm from '../components/ApplicationForm'
-import EyebrowBlock from '../components/EyebrowBlock'
+import Arrow from '../components/Arrow'
 import Link from '../components/Link'
-import RibbonCard from '../components/RibbonCard'
 import { eligibility, faqs, steps } from '../data/recruit'
+import { applicationApi, ApiError } from '../lib/api'
 import './RecruitPage.css'
 
-/** 지원 안내 앱 — 자격, 절차, 지원서 작성(백엔드로 제출), FAQ */
-function RecruitPage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
+type Status = 'loading' | 'open' | 'closed' | 'unavailable' | 'legacy'
 
-  return (
-    <div className="page">
-      <EyebrowBlock subtitle="개발 경험이 없어도, 전공이 아니어도 괜찮아요. 새로운 것을 만들고 싶은 마음이면 충분합니다.">
-        당신의 다음 문장을 세미콜론과 함께.
-      </EyebrowBlock>
+export default function RecruitPage() {
+  const [status, setStatus] = useState<Status>('loading')
+  const [attempt, setAttempt] = useState(0)
 
-      <h2 className="page-heading">이런 분을 기다려요</h2>
-      <ul className="stack">
-        {eligibility.map((item) => (
-          <li key={item.title}>
-            <RibbonCard title={item.title}>{item.text}</RibbonCard>
-          </li>
-        ))}
-      </ul>
+  useEffect(() => {
+    let cancelled = false
+    applicationApi.status()
+      .then(({ open }) => {
+        if (typeof open !== 'boolean') throw new Error('Missing status')
+        if (!cancelled) setStatus(open ? 'open' : 'closed')
+      })
+      .catch(err => {
+        // /applications/status가 없는 기존 백엔드도 지원한다.
+        if (!cancelled) setStatus(err instanceof ApiError && err.status === 404 ? 'legacy' : 'unavailable')
+      })
+    return () => { cancelled = true }
+  }, [attempt])
 
-      <h2 className="page-heading">모집 절차</h2>
-      <ol className="stack">
-        {steps.map((item) => (
-          <li key={item.step}>
-            <RibbonCard title={`${item.step} · ${item.title}`}>{item.text}</RibbonCard>
-          </li>
-        ))}
-      </ol>
+  // The status response changes the height above FAQ on a direct anchor visit.
+  useLayoutEffect(() => {
+    const focused = document.activeElement
+    if (focused && (focused.id === 'apply' || focused.id === 'faq') && location.hash === '#' + focused.id) {
+      focused.scrollIntoView()
+    }
+  }, [status])
 
-      <section className="cta-panel" aria-label="지원 시작">
-        <p>준비됐다면, 바로 시작해요. 지원서 작성은 5분이면 충분해요.</p>
-        <Link to="/recruit#apply" className="btn btn-secondary">
-          지원서 작성하기 ↓
-        </Link>
-        <p className="cta-note">로그인 없이 이 페이지에서 바로 제출할 수 있어요.</p>
-      </section>
-
-      <section id="apply" className="stack" aria-labelledby="apply-heading">
-        <h2 className="page-heading" id="apply-heading">
-          지원서 작성
-        </h2>
-        <ApplicationForm />
-      </section>
-
-      <h2 className="page-heading">궁금한 점이 있나요?</h2>
-      <div className="faq-list">
-        {faqs.map((item, index) => {
-          const open = openFaq === index
-          return (
-            <div className="faq-item" key={item.question}>
-              <h3>
-                <button
-                  type="button"
-                  className="faq-question"
-                  aria-expanded={open}
-                  aria-controls={`faq-answer-${index}`}
-                  onClick={() => setOpenFaq(open ? null : index)}
-                >
-                  <span>{item.question}</span>
-                  <b aria-hidden="true">{open ? '−' : '+'}</b>
-                </button>
-              </h3>
-              <div id={`faq-answer-${index}`} className="faq-answer on-tint" hidden={!open}>
-                {item.answer}
-              </div>
-            </div>
-          )
-        })}
+  return <>
+    <h1 className="page-title">Apply</h1>
+    <section className="split">
+      <h2>Eligibility</h2>
+      <div>
+        <p className="lede">{eligibility}</p>
+        <div className="actions">
+          {status !== 'closed' && <Link className="primary" to="/recruit#apply">Application form <Arrow /></Link>}
+          {status === 'closed' && <p role="status">Applications are closed.</p>}
+          <Link className="underline" to="/recruit#faq">FAQ</Link>
+        </div>
       </div>
-    </div>
-  )
+    </section>
+    <section className="split" id="process" tabIndex={-1}>
+      <h2>Process</h2>
+      <dl className="lines">
+        {steps.map(step => <div key={step.title}><dt>{step.title}</dt><dd>{step.text}</dd></div>)}
+      </dl>
+    </section>
+    <section className="split" id="apply" tabIndex={-1}>
+      <div>
+        <h2>Application</h2>
+        <div className="application-status" role="status">
+          {status === 'loading' && 'Checking availability…'}
+          {status === 'open' && 'Applications open'}
+          {status === 'closed' && 'Applications closed'}
+          {status === 'unavailable' && <>Couldn’t check availability. <button className="underline" onClick={() => {
+            setAttempt(n => n + 1)
+          }}>Retry</button></>}
+        </div>
+        {status !== 'closed' && <p className="quiet">No account required</p>}
+      </div>
+      {status === 'closed'
+        ? <p className="prose">We’re currently between recruitment periods. Please check back at the start of the semester.</p>
+        : status !== 'loading' && <ApplicationForm onClosed={() => setStatus('closed')} />}
+    </section>
+    <section className="split" id="faq" tabIndex={-1}>
+      <h2>FAQ</h2>
+      <div className="faq">
+        {faqs.map(faq => <details key={faq.question}>
+          <summary>{faq.question}</summary>
+          <p>{faq.answer}</p>
+        </details>)}
+      </div>
+    </section>
+  </>
 }
-
-export default RecruitPage
