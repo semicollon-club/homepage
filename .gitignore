@@ -12,3 +12,6 @@ out/
 *.key
 *.p12
 *.pfx
+playwright-report/
+test-results/
+ci-results/

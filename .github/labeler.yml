@@ -1,0 +1,18 @@
+ci:
+  - changed-files:
+      - any-glob-to-any-file: [".github/**"]
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**","*.md"]
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ["tests/**"]
+frontend:
+  - changed-files:
+      - any-glob-to-any-file: ["src/**","public/**"]
+design:
+  - changed-files:
+      - any-glob-to-any-file: ["src/**/*.css","src/assets/**"]
+deployment:
+  - changed-files:
+      - any-glob-to-any-file: ["vercel.json"]
