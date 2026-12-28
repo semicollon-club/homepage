@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentType } from 'react'
 import App from './App'
 import Layout from './layouts/Layout'
 import AboutPage from './pages/AboutPage'
@@ -19,6 +19,8 @@ interface Route {
   title: string
 }
 
+const OperationsPage = lazy(() => import('./pages/OperationsPage'))
+
 const routes: Record<string, Route> = {
   '/': { Component: App, title: 'Chungwoon University Coding Club' },
   '/about': { Component: AboutPage, title: 'About' },
@@ -29,6 +31,7 @@ const routes: Record<string, Route> = {
   '/recruit': { Component: RecruitPage, title: 'Apply' },
   '/login': { Component: LoginPage, title: 'Account' },
   '/asahi': { Component: AsahiPage, title: 'Asahi' },
+  '/ops': { Component: OperationsPage, title: 'Operations' },
 }
 
 const redirects: Record<string, string> = {
@@ -95,7 +98,9 @@ export default function Router() {
 
   return (
     <Layout path={path} locationKey={key}>
-      {item ? <ActivityPage key={item.slug} item={item} /> : <Page />}
+      <Suspense fallback={<p role="status">Loading…</p>}>
+        {item ? <ActivityPage key={item.slug} item={item} /> : <Page />}
+      </Suspense>
     </Layout>
   )
 }
