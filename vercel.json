@@ -3,16 +3,20 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "has": [{ "type": "host", "value": "(dev\\.semicollon\\.com|.*\\.vercel\\.app)" }],
+      "has": [{ "type": "host", "value": "^(dev\\.semicollon\\.com|[a-z0-9-]+\\.vercel\\.app)$" }],
       "destination": "https://gpu-server.tail17099d.ts.net:8443/:path*"
     },
-    { "source": "/api/:path*", "destination": "https://gpu-server.tail17099d.ts.net/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "has": [{ "type": "host", "value": "^(www\\.)?semicollon\\.com$" }],
+      "destination": "https://gpu-server.tail17099d.ts.net/:path*"
+    },
+    { "source": "/((?!api/|api$).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "dev\\.semicollon\\.com" }],
+      "has": [{ "type": "host", "value": "^(dev\\.semicollon\\.com|[a-z0-9-]+\\.vercel\\.app)$" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]
