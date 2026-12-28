@@ -1,80 +1,44 @@
 # 프로젝트 구조와 설계 규칙
 
-## 현재 폴더 구조
+## 페이지 구성
 
-```
-homepage/
-├─ public/                # 정적 파일 (빌드 시 그대로 복사, favicon 등)
-├─ src/
-│  ├─ assets/             # 이미지 등 번들에 포함되는 정적 리소스
-│  ├─ components/         # 재사용 UI 컴포넌트 (Link, OS 셸 부품, Dell 컴포넌트)
-│  ├─ hooks/              # 커스텀 훅 (useAuth, useClock, usePullDown)
-│  ├─ layouts/            # OS 셸 (Layout.tsx = 상태바·내려오는 패널·독·앱 창, 모든 페이지에 자동 적용)
-│  ├─ lib/                # 순수 함수·유틸 (예: navigation.ts)
-│  ├─ pages/              # 라우트 단위 페이지 (예: OrganizationPage.tsx, NotFoundPage.tsx)
-│  ├─ data/               # 콘텐츠 데이터 (부원·프로젝트·공지 등, 아래 규칙 참조)
-│  ├─ Router.tsx          # 라우트 정의 (경로 → 페이지 + 타이틀)
-│  ├─ App.tsx             # 홈 화면(/) — 앱 아이콘 격자
-│  ├─ App.css             # 홈 화면 스타일
-│  ├─ index.css           # 전역 스타일 + 디자인 토큰
-│  └─ main.tsx            # 진입점 (ReactDOM 렌더)
-├─ docs/                  # 협업 문서
-├─ AGENTS.md              # AI 에이전트 작업 지침
-├─ index.html             # HTML 진입점
-├─ vercel.json            # SPA rewrite (모든 경로 → index.html)
-├─ package.json
-├─ tsconfig*.json         # TypeScript 설정
-└─ vite.config.ts         # Vite 설정
-```
+`src/Router.tsx`가 경로를 해석하고 `src/layouts/Layout.tsx`가 공통 헤더와 푸터를 제공한다. 페이지 단위 코드는 `src/pages`에 둔다. 홈은 `src/App.tsx`다. 디자인 변수와 공통 스타일은 `src/index.css`에서 관리한다. [디자인 가이드](DESIGN.md)를 참고한다.
 
-## 디자인 토큰 (index.css)
+| 주소 | 화면 | 편집할 파일 |
+| --- | --- | --- |
+| `/`, `/activities`, `/activities/:slug` | 홈, 전체 목록, 기록 | `src/data/activities.ts` |
+| `/activities/algorithms/demo` | 정렬 실습 | `src/pages/SortingLabPage.tsx`, `src/lib/sorting.ts` |
+| `/about`, `/schedule` | 소개, 일정 | `src/data/about.ts` |
+| `/organization` | 임원과 부원 | `src/data/organization.ts` |
+| `/recruit` | 가입 안내, 비회원 지원서, FAQ | `src/data/recruit.ts`, `src/components/ApplicationForm.tsx` |
+| `/login`, `/login?mode=register` | 계정, 회원가입 | `src/pages/LoginPage.tsx` |
+| `/asahi` | 공개 정보 검색 | `src/data/answers.ts`, `src/lib/answers.ts` |
 
-색상·폰트는 `src/index.css`의 `:root`에 CSS 변수로 정의되어 있습니다.
-**스타일을 작성할 때는 hex를 직접 쓰지 말고 반드시 토큰을 사용하세요.**
+## 활동 등록
 
-| 토큰 | 용도 |
-| --- | --- |
-| `--color-primary` / `--color-on-primary` | Dell 레드(CTA 패널·상태바 문구·오류 문구) / 그 위 글자 |
-| `--color-canvas` / `--color-ink` / `--color-frame` | 흰 면(검정 면 위 글자) / 검정 글자 / 기기 테두리·1px 선 |
-| `--color-sticker` / `--color-link` | 노란 스티커 / 1996 링크 파랑(흰 면 위에서만) |
-| `--color-tint-*` (8색) | 앱마다 하나 — `.tint-<이름>` 클래스로 `--tint` 에 연결 |
-| `--font-display` / `--font-ui` / `--font-body` | 제목(Arial Black·블랙한산스) / 라벨·버튼(Helvetica·노토 산스 KR) / 본문(Times·노토 세리프 KR) |
-| `--space-*`, `--frame-width`, `--statusbar-height`, `--dock-height`, `--content-width` | 간격, OS 셸 치수 |
+`src/data/activities.ts`에서 가장 비슷한 항목을 복사한다. 이 목록에 추가된 내용은 빌드 결과에 포함된다. 공개 동의를 받은 자료만 사용한다.
 
-새 색상이 필요하면 임의 hex 대신 `index.css`에 토큰을 추가하고 이 표를 갱신하세요. 디자인 규칙은 `docs/DESIGN.md`를 따릅니다.
-(장식용 일회성 색상 — 일러스트·터미널 아트 등 — 은 예외적으로 literal 허용)
+1. `slug`에 고유한 영문 소문자·숫자·하이픈을 사용한다. 공개한 뒤에는 유지한다. 예를 들어 `gpu-inference`의 고정 주소는 `/activities/gpu-inference`다.
+2. `title`, `topic`, `summary`, `notes`에는 이름·분야·영문 요약·제작 기록을 넣는다. `author`에 공개 가능한 제작자 이름이나 동아리명을 명시한다.
+3. `type`은 `project`, `research`, `study` 중에서 고른다. `tags`에는 기술 이름을, `aliases`에는 한글 이름과 검색어를 쓴다. `artwork`는 디자인 가이드에 있는 값 중 하나를 쓴다.
+4. `destination`은 작품명을 누르면 열릴 실제 주소와 링크 문구다. 외부는 확인된 HTTPS 주소를 넣는다. 내부 실습은 검토한 페이지 컴포넌트를 Router에 등록하고 `Destination` 타입에 경로를 추가한다. 외부 코드나 HTML을 입력받지 않는다.
+5. 서비스가 중단되면 `destination`을 제거한다. 제목은 자동으로 Notes를 연다. `resources`에 논문·코드 등 공개 자료를, `related`에 연관 기록의 slug를 넣는다.
+6. `featured: true`를 지정하면 홈 목록과 갤러리에 함께 노출된다. 배열 순서가 기본 정렬이다. 전체 목록에서 대표작과 일반 기록을 모두 검색할 수 있다.
+7. Node.js 24에서 `node --test tests/archive.test.mjs tests/sorting.test.mjs`, `npm run lint`, `npm run build`를 실행한다. 미리보기에서 제목과 Notes의 목적지를 모두 확인한다. 변경은 프론트 배포 시 공개된다.
 
-## 새 페이지 추가 절차
+## 라우팅
 
-1. `src/pages/`에 `PascalCase.tsx` (+ 페이지 전용 스타일이 있으면 동명 `.css`) 생성 — 상태바·독·제목줄은 만들지 않음 (Layout·AppWindow가 자동 적용)
-2. `src/Router.tsx`의 `routes`에 `'/경로': { Component, title }` 등록하고, `src/data/apps.ts`에 이름·아이콘·틴트 등록 (홈 화면 아이콘에 나타남)
-3. 이동이 필요한 곳에 `<Link to="/경로">` 추가 (`components/Link.tsx`)
-4. 콘텐츠 데이터가 있으면 컴포넌트에 하드코딩하지 말고 `src/data/`로 분리 (아래 참조)
+- 새 경로는 `src/Router.tsx`의 `routes`에 컴포넌트와 제목을 등록한다. 주요 메뉴에 노출할 항목만 `src/data/apps.ts`에 추가한다.
+- 내부 이동은 `<Link to="/recruit#apply">` 또는 `navigate('/recruit#apply')`를 쓴다. 기존 홈과 소개 화면의 해시 주소는 `redirects`에서 연결한다. 없는 경로와 없는 기록은 404 화면을 쓴다.
+- 검색과 분류는 `/activities?q=GPU&type=project`처럼 주소에 기록한다. 입력 중에는 `replaceState`로 현재 기록을 갱신하고 상세로 이동할 때 스크롤과 초점을 저장한다.
 
-## 콘텐츠 데이터 규칙 (src/data/)
+## API 및 공개 범위
 
-부원 명단, 프로젝트 목록, 공지처럼 **"글·목록"에 해당하는 내용**은 컴포넌트 안에 하드코딩하지 않고
-`src/data/<이름>.ts`에 타입과 함께 분리합니다.
+API는 `src/lib/api.ts`로 호출한다. 계정은 `useAuth()`를 사용한다. 배포 시 Vercel의 `/api/*` 전달 규칙이 SPA 규칙보다 먼저 와야 한다.
 
-```ts
-// 예: src/data/notices.ts
-export interface Notice { date: string; title: string; body: string }
-export const notices: Notice[] = [ ... ]
-```
-
-- 이유 1: 콘텐츠만 고치는 PR이 가능해져 비개발 부원도 참여할 수 있음
-- 이유 2: 추후 백엔드/DB 도입 시(ROADMAP 6단계) data 파일 → API 호출로 교체하는 자연스러운 진화 경로
-
-## 라우팅 (자체 구현)
-
-react-router를 쓰지 않고 `Router.tsx` + `lib/navigation.ts` + `components/Link.tsx`로 구현되어 있습니다.
-
-- 페이지 이동: `<Link to="/organization">` 또는 코드에서 `navigate('/organization')`
-- 섹션 이동: `<Link to="/#apply">` — 다른 페이지에서도 홈의 해당 섹션으로 이동 후 스크롤됩니다
-- `<a href>` 직접 사용 금지 (전체 페이지 리로드 발생). 외부 링크만 `<a target="_blank">` 사용
-- 라우트별 `document.title`은 `Router.tsx`의 `routes`에서 관리
-- 등록되지 않은 경로는 자동으로 404 페이지(`pages/NotFoundPage.tsx`)로 연결
-- 스크롤은 브라우저 창이 아니라 OS 셸 안의 영역에서 일어납니다 — 코드로 스크롤할 때는 `lib/scroll.ts`의 `getActiveScrollRoot()` 사용
+- 모집 서버에서 `APPLICATIONS_OPEN=false`로 설정하고 재시작하면 `GET /applications/status`가 마감을 표시하고 제출 요청도 거절한다. 기본값은 `true`다. 상태 조회가 없는 이전 서버와 연결하면 모집 상태를 단정하지 않고 기존 양식을 제공한다.
+- Asahi는 공개 자료와 활동 검색 결과에서 답을 찾고 출처로 연결한다. 입력은 현재 탭의 컴포넌트 상태에만 둔다. Discord 메시지, 봇 실행 환경, 지원서, 로그인 정보는 조회하지 않는다.
+- `src/data` 변경은 코드 검토와 배포를 거친다. 웹에서 활동 작성 및 승인, Discord 봇의 실시간 호출은 후속 작업이다.
 
 ## 네이밍 규칙
 

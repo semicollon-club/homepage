@@ -1,24 +1,18 @@
-/* FAQ — 흰 제목줄(질문 버튼) + 틴트 본문(답). 리본 카드와 같은 모양 */
-.faq-list { display: grid; gap: var(--space-sm); }
-.faq-item { border: 1px solid var(--color-frame); }
-
-.faq-question {
+.application-status { margin-top: 20px; }
+.faq details { border-bottom: 1px solid var(--color-line); }
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(18px, 2.1cqw, 26px);
+  letter-spacing: -.04em;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-s) var(--space-md);
-  background: var(--color-canvas);
-  font: 700 14px/1.4 var(--font-ui);
-  text-align: left;
+  padding: 16px 0;
+  gap: 25px;
 }
-
-.faq-question b { font-size: 18px; }
-
-.faq-answer {
-  padding: var(--space-md) var(--space-lg);
-  border-top: 1px solid var(--color-frame);
-  background: var(--tint);
-}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; }
+.faq details[open] summary::after { content: '−'; }
+.faq details:first-child summary { padding-top: 0; }
+.faq p { color: var(--color-quiet); padding-bottom: 22px; max-width: 56ch; }

@@ -1,65 +1,59 @@
-import EyebrowBlock from './components/EyebrowBlock'
+import { useState } from 'react'
 import Link from './components/Link'
-import PixelIcon from './components/PixelIcon'
-import RibbonCard from './components/RibbonCard'
-import Sticker from './components/Sticker'
-import { programs } from './data/about'
-import { apps, findApp } from './data/apps'
+import Arrow from './components/Arrow'
+import Mark from './components/Mark'
+import WorkIndex from './components/WorkIndex'
+import { Poster } from './components/Artwork'
+import { featured, workPath } from './lib/work'
 import './App.css'
 
-const activitiesApp = findApp('/activities')
-
-/** 홈 화면 — 앱 아이콘 격자, 지원 위젯, 활동 카드. 앱 창이 열려도 아래에 남아 있습니다 */
-function App() {
-  return (
-    <div className="page">
-      <EyebrowBlock
-        as="h1"
-        tint="olive"
-        subtitle="혼자 배우던 코딩을, 함께 완성하는 진짜 프로젝트로."
-        sticker={<Sticker tilt>1기 모집!</Sticker>}
-      >
-        SEMICOLON
-      </EyebrowBlock>
-
-      <nav aria-label="앱 목록">
-        <ul className="app-grid">
-          {apps.map((app) => (
-            <li key={app.path}>
-              <Link to={app.path} className="app-icon">
-                <span className={`app-icon-tile tint-${app.tint}`}>
-                  <PixelIcon name={app.icon} />
-                </span>
-                <span>{app.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {/* id="apply" — 옛 /#apply 링크가 이 위젯으로 이어집니다 */}
-      <section id="apply" className="cta-panel" aria-label="지원하기">
-        <p>
-          세미콜론은 배우고, 만들고, 나누며 성장하는 청운대학교 학생 개발자 커뮤니티입니다.
-          개발 경험이 없어도, 전공이 아니어도 괜찮아요.
-        </p>
-        <Link to="/recruit" className="btn btn-primary">지원하기</Link>
-      </section>
-
-      <h2 className="page-heading">우리가 하는 일</h2>
-      <ul className="stack">
-        {programs.map((item) => (
-          <li key={item.no}>
-            <Link to={activitiesApp.path} className="ribbon-link">
-              <RibbonCard title={item.title} tint={activitiesApp.tint}>
-                {item.text}
-              </RibbonCard>
-            </Link>
-          </li>
-        ))}
-      </ul>
+function Gallery() {
+  const [index, setIndex] = useState(0)
+  const item = featured[index]
+  if (!item) return null
+  const step = (by: number) => setIndex(i => (i + by + featured.length) % featured.length)
+  return <section className="gallery home-grid" aria-label="Project gallery" onKeyDown={event => {
+    if (event.key === 'ArrowLeft') step(-1)
+    if (event.key === 'ArrowRight') step(1)
+  }}>
+    <div className="gallery-caption">
+      <div className="gallery-bar">
+        <h2>Gallery</h2>
+        <div className="gallery-controls">
+          <button onClick={() => step(-1)} aria-label="Previous project"><Arrow direction="prev" /></button>
+          <span className="mono">{String(index + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}</span>
+          <button onClick={() => step(1)} aria-label="Next project"><Arrow direction="next" /></button>
+        </div>
+      </div>
+      <div className="gallery-copy" aria-live="polite">
+        <h3>{item.title}</h3>
+        <p className="quiet">{item.summary}</p>
+        <Link to={workPath(item)}>Notes <Arrow direction="next" /></Link>
+      </div>
     </div>
-  )
+    <Link className="gallery-print" to={workPath(item)} aria-label={item.title + ' artwork and notes'}>
+      <Poster art={item.artwork} />
+    </Link>
+  </section>
 }
 
-export default App
+export default function App() {
+  return <>
+    <div className="identity">
+      <div className="wordmark">
+        <h1>Semicolon</h1><Mark />
+      </div>
+      <div className="club-line">
+        <span className="campus"><span className="mobile">Chungwoon University Coding Club</span><span className="desktop">Incheon Campus</span></span>
+        <Link to="/schedule">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
+            <rect x="2" y="4" width="16" height="14" rx="1.5" /><path d="M2 8h16M6 1v6M14 1v6" />
+          </svg>
+          Wednesdays, 18:00–20:00 <Arrow direction="next" />
+        </Link>
+      </div>
+    </div>
+    <WorkIndex home />
+    <Gallery />
+  </>
+}

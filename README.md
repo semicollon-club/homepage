@@ -5,6 +5,12 @@
 여러 부원이 각자 `git pull`로 작업을 인계하며 구조적으로 개발하는 협업 프로젝트입니다.
 새로 합류했다면 아래 순서대로 읽으세요.
 
+## 활동 업데이트
+
+작품 한 건을 추가하려면 [활동 등록 안내](docs/ARCHITECTURE.md#활동-등록)를 참고하세요.
+작품명은 외부 저장소나 사이트 안의 실습으로, Notes는 영구 기록으로 연결됩니다.
+홈, 검색, 상세, 공개 Q&A가 같은 [활동 목록](src/data/activities.ts)을 사용합니다.
+
 ## 기술 스택
 
 - **React 19** + **TypeScript**
@@ -18,8 +24,8 @@
 git clone https://github.com/semicollon-club/homepage.git
 cd homepage
 
-# 2. 의존성 설치 (Node.js 20+ 권장)
-npm install
+# 2. 의존성 설치 (Node.js 24 권장)
+npm ci
 
 # 3. 개발 서버 실행 (기본 http://localhost:5173)
 npm run dev
@@ -34,11 +40,14 @@ npm run dev
 | `npm run preview` | 빌드 결과 로컬 미리보기 |
 | `npm run lint` | oxlint 린트 검사 |
 
+Node.js 24에서 `node --test tests/archive.test.mjs tests/sorting.test.mjs`로 검색, Q&A와 정렬 실습을 검증할 수 있습니다.
+
 ## 문서 (docs/)
 
 | 문서 | 내용 |
 | --- | --- |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 개발 환경 세팅, 실행 방법, 도구 |
+| [docs/DESIGN.md](docs/DESIGN.md) | 영문 화면과 그래픽 가이드 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 폴더 구조와 설계 규칙 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 개발 단계·로드맵·진행 추적 |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | 브랜치 전략·커밋 컨벤션·PR 규칙 |

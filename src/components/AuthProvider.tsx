@@ -17,6 +17,9 @@ function AuthProvider({ children }: { children: ReactNode }) {
       .then((me) => {
         if (!cancelled) setUser(me)
       })
+      .catch(() => {
+        if (!cancelled) setUser(null)
+      })
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
