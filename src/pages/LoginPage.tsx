@@ -30,7 +30,7 @@ function Credentials({ registerMode }: { registerMode: boolean }) {
       if (status === 409) setError('That username is taken. Choose another one.')
       else if (status === 401) setError('Incorrect username or password.')
       else if (status === 400) setError('Check your username, password and display name.')
-      else if (status === 429) setError('Too many attempts. Please wait before trying again.')
+      else if (status === 429) setError('Too many failed attempts. Please wait 15 minutes before trying again.')
       else setError('Couldn’t connect to the account service. Please try again.')
     } finally {
       setBusy(false)

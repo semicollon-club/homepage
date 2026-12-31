@@ -229,6 +229,16 @@ test('an empty archive says so', async ({ page }) => {
   }
 })
 
+test('a blocked sign-in says how long to wait', async ({ page }) => {
+  await page.route('**/api/auth/me', route => route.fulfill({ json: { user: null } }))
+  await page.route('**/api/auth/login', route => route.fulfill({ status: 429, json: { error: 'Blocked' } }))
+  await page.goto('/login')
+  await page.getByLabel('Username').fill('editor')
+  await page.getByLabel('Password').fill('test-only-123')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toContainText('wait 15 minutes')
+})
+
 test('a stopped server shows the saved copy and never claims a page is missing', async ({ page }) => {
   await page.route('**/api/activities', route => route.fulfill({ status: 502, body: 'Bad gateway' }))
   await page.goto('/')
