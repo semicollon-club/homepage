@@ -66,13 +66,15 @@ npm run lint
 VITE_API_URL=http://localhost:8788
 ```
 
-백엔드를 띄우지 않아도 활동 검색, 상세, Sorting Lab, 공개 Q&A가 작동합니다. 계정과 지원서 제출은 API가 필요합니다.
+백엔드를 띄우지 않아도 활동 검색, 상세, Sorting Lab, 공개 Q&A가 작동합니다(활동은 코드에 든 사본이 보입니다). 계정, 지원서 제출, 글 관리는 API가 필요합니다.
 
 운영 DB 없이 폼을 시험하려면 `new_backend` 저장소에서 `npm ci` 후 아래 명령을 실행하세요. 데이터는 프로세스 종료 시 사라집니다. 테스트 전용 값만 입력하세요.
 
 ```bash
 node --import tsx --input-type=module -e "import {makeApp} from './tests/helpers.ts'; makeApp().app.listen(8788,'localhost')"
 ```
+
+글 관리 화면(`/manage`)까지 시험하려면 `makeApp()`을 `makeApp({opsAdminIds:{includes:()=>true}})`로 바꿉니다. 이 임시 서버에서는 가입한 계정이 모두 운영진이 되고, 활동 목록은 비어 있는 상태로 시작합니다.
 
 프론트의 기본 주소는 `http://localhost:5173`입니다. 프론트에 별도 `VITE_API_URL`이 지정되어 있으면 실제 요청이 테스트 서버로 전달되는지 먼저 확인하세요.
 

@@ -4,14 +4,18 @@ import Arrow from './components/Arrow'
 import Mark from './components/Mark'
 import WorkIndex from './components/WorkIndex'
 import { Poster } from './components/Artwork'
+import { useWork } from './hooks/useWork'
 import { featured, workPath } from './lib/work'
 import './App.css'
 
 function Gallery() {
-  const [index, setIndex] = useState(0)
-  const item = featured[index]
+  const work = useWork()
+  const items = featured(work.items)
+  const [position, setPosition] = useState(0)
+  const index = position % items.length
+  const item = items[index]
   if (!item) return null
-  const step = (by: number) => setIndex(i => (i + by + featured.length) % featured.length)
+  const step = (by: number) => setPosition((index + by + items.length) % items.length)
   return <section className="gallery home-grid" aria-label="Project gallery" onKeyDown={event => {
     if (event.key === 'ArrowLeft') step(-1)
     if (event.key === 'ArrowRight') step(1)
@@ -21,7 +25,7 @@ function Gallery() {
         <h2>Gallery</h2>
         <div className="gallery-controls">
           <button onClick={() => step(-1)} aria-label="Previous project"><Arrow direction="prev" /></button>
-          <span className="mono">{String(index + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}</span>
+          <span className="mono">{String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
           <button onClick={() => step(1)} aria-label="Next project"><Arrow direction="next" /></button>
         </div>
       </div>

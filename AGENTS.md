@@ -37,6 +37,7 @@ react-router가 아니라 **자체 구현 라우터**를 사용합니다:
 
 - API 호출은 반드시 `src/lib/api.ts` 경유 — 직접 `fetch`를 쓰지 마세요 (credentials·오류 처리·기본 URL이 거기 있습니다)
 - 로그인 상태는 `useAuth()` 훅으로 읽습니다 (`user`, `loading`, `login/register/logout`). 세션 쿠키는 httpOnly라 JS로 접근 불가 — 직접 다루려 하지 마세요
+- Work 글은 `useWork()`로 읽습니다. `src/data/activities.ts`의 `savedActivities`는 서버 장애용 사본이므로 글을 추가하는 곳이 아닙니다
 - 새 API가 필요하면 프론트에서 우회 구현하지 말고, 백엔드(new_backend 저장소) 작업임을 안내하세요
 - 배포에서는 같은 도메인의 `/api`로 호출하고 `vercel.json`의 rewrites가 백엔드로 넘깁니다. 백엔드 주소가 바뀌면 `vercel.json`만 고치세요 (다른 도메인을 직접 부르면 Safari에서 로그인이 풀립니다)
 - 로컬 개발에서 로그인 기능까지 확인하려면 백엔드를 로컬(8788)로 띄우세요. 주소가 다르면 `.env.local`에 `VITE_API_URL` 설정 — 실서비스 API는 `https://semicollon.com` 외 origin을 CORS로 막습니다
@@ -50,7 +51,7 @@ src/
 ├─ components/   # 재사용 컴포넌트 (PascalCase.tsx, AuthProvider 포함)
 ├─ hooks/        # 커스텀 훅 (useAuth 등)
 ├─ lib/          # 순수 함수·유틸 (camelCase.ts)
-├─ data/         # 콘텐츠 데이터 (부원·공지 등 — 컴포넌트에 하드코딩하지 말 것)
+├─ data/         # 콘텐츠 데이터 (부원·공지 등 — 컴포넌트에 하드코딩하지 말 것. Work 글은 DB에 있고 `/manage`에서 쓴다)
 ├─ assets/       # 이미지 등
 ├─ Router.tsx    # 라우트 정의 (경로 → 페이지 + 타이틀)
 ├─ App.tsx       # 홈 화면(/)

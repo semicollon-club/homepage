@@ -1,0 +1,12 @@
+.body-text > * + * { margin-top: 1em; }
+.body-text h3 { font: 500 1.18em/1.2 var(--font-sans); letter-spacing: -.035em; }
+.body-text * + h3 { margin-top: 1.9em; }
+.body-text h3 + * { margin-top: .6em; }
+.body-text p { white-space: pre-line; }
+.body-text ul { list-style: disc; padding-left: 1.15em; }
+.body-text li + li { margin-top: .35em; }
+.body-text strong { font-weight: 600; }
+.body-text a { display: inline; }
+.body-text code { font: .88em/1.5 var(--font-mono); letter-spacing: 0; background: var(--color-ice); padding: .1em .3em; }
+.body-text pre { overflow-x: auto; background: var(--color-ice); padding: 16px 18px; font-size: .92em; }
+.body-text pre code { padding: 0; overflow-wrap: normal; }

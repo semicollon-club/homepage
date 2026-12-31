@@ -1,3 +1,5 @@
+import type { Activity } from '../data/activities'
+
 // 백엔드(web-api) 호출 클라이언트.
 // 세션은 httpOnly 쿠키로 오가므로 모든 요청에 credentials: 'include'가 필수다.
 // 배포에서는 항상 같은 도메인의 /api 로 부르고, Vercel 이 백엔드로 넘긴다 (실제 주소는 vercel.json 의 rewrites).
@@ -15,10 +17,13 @@ export interface ApiUser {
 
 export class ApiError extends Error {
   readonly status: number
+  /** 입력이 잘못됐을 때 서버가 알려 준 칸의 이름 */
+  readonly field?: string
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, field?: string) {
     super(message)
     this.status = status
+    this.field = field
   }
 }
 
@@ -35,7 +40,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError('Couldn’t reach the server. Please try again.', 0)
   }
   const body = await res.json().catch(() => null)
-  if (!res.ok) throw new ApiError(body?.error ?? 'Request failed.', res.status)
+  if (!res.ok) throw new ApiError(body?.error ?? 'Request failed.', res.status, body?.field)
   if (!body || typeof body !== 'object') throw new ApiError('Unexpected response.', 502)
   return body as T
 }
@@ -60,6 +65,13 @@ export const authApi = {
       if (e instanceof ApiError && (e.status === 401 || e.status === 0)) return null
       throw e
     }
+  },
+}
+
+/** 공개한 Work 글. 글을 쓰고 고치는 호출은 lib/manage.ts에 있다 */
+export const activityApi = {
+  list() {
+    return request<{ activities: Activity[] }>('/activities')
   },
 }
 

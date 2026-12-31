@@ -2,14 +2,25 @@ import { useState } from 'react'
 import Arrow from '../components/Arrow'
 import Link from '../components/Link'
 import { Poster } from '../components/Artwork'
+import Notes from '../components/Notes'
 import { WorkLink, WorkRows } from '../components/WorkIndex'
 import { types, type Activity } from '../data/activities'
+import { useManageAccess } from '../hooks/useManageAccess'
+import { useWork } from '../hooks/useWork'
 import { bySlug, workPath } from '../lib/work'
 import './ActivityPage.css'
 
-export default function ActivityPage({ item }: { item: Activity }) {
+interface ActivityPageProps {
+  item: Activity
+  /** 관리 화면의 미리보기. 아직 공개하지 않은 글의 주소로 가는 링크를 뺀다 */
+  preview?: boolean
+}
+
+export default function ActivityPage({ item, preview = false }: ActivityPageProps) {
+  const { items } = useWork()
+  const canManage = useManageAccess()
   const [copy, setCopy] = useState('')
-  const related = item.related?.map(bySlug).filter(other => other !== undefined)
+  const related = item.related?.map(slug => bySlug(items, slug)).filter(other => other !== undefined)
   const share = async () => {
     const url = location.origin + workPath(item)
     try {
@@ -21,10 +32,11 @@ export default function ActivityPage({ item }: { item: Activity }) {
   }
 
   return <article>
-    <div className="record-nav spread">
+    {!preview && <div className="record-nav spread">
       <Link to="/activities"><Arrow direction="prev" /> Work</Link>
       <span className="quiet">{types[item.type]} / {item.topic}</span>
-    </div>
+      {canManage && <Link className="underline" to={'/manage/edit/' + item.slug}>Edit</Link>}
+    </div>}
     <h1 className="page-title">{item.title}</h1>
     <div className="record">
       <div>
@@ -39,14 +51,14 @@ export default function ActivityPage({ item }: { item: Activity }) {
     <section className="split">
       <h2>Notes</h2>
       <div>
-        <p className="prose">{item.notes}</p>
+        <Notes text={item.notes} />
         <div className="actions">
           {item.resources?.map(link =>
             <WorkLink className="underline" key={link.url} to={link.url}>
               {link.label} <Arrow direction={link.url.startsWith('/') ? 'next' : 'out'} />
             </WorkLink>,
           )}
-          <button className="underline" onClick={share}>Copy link</button>
+          {!preview && <button className="underline" onClick={share}>Copy link</button>}
           <span role="status">{copy}</span>
         </div>
         <div className="actions quiet">

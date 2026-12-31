@@ -94,6 +94,10 @@ a.work-row:hover .notes { text-decoration: underline; }
 .blurb { padding-right: 8%; max-width: 55ch; }
 .byline { color: var(--color-ink); }
 .empty { text-align: center; padding: 55px 5px; }
+.saved-copy { font-size: 15px; padding-bottom: 12px; }
+/* 목록이 들어올 자리를 비워 둔다 */
+.index-entries .waiting { min-height: calc(3 * clamp(74px, 8cqw, 104px)); padding-top: 24px; }
+.home-grid .waiting { min-height: calc(3 * var(--home-row)); }
 .empty button { margin-top: 16px; }
 .filters { display: flex; gap: 6px 22px; margin: 10px 0; align-items: center; flex-wrap: wrap; font-size: 15px; }
 .filters button { min-height: 38px; }

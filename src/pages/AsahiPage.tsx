@@ -3,13 +3,15 @@ import { Glyph } from '../components/Artwork'
 import Link from '../components/Link'
 import Arrow from '../components/Arrow'
 import { suggestions } from '../data/answers'
+import { useWork } from '../hooks/useWork'
 import { findAnswers } from '../lib/answers'
 import './AsahiPage.css'
 
 export default function AsahiPage() {
   const [draft, setDraft] = useState('')
   const [question, setQuestion] = useState('')
-  const results = findAnswers(question)
+  const { items } = useWork()
+  const results = findAnswers(items, question)
   function ask(text: string) {
     setQuestion(text.trim())
     setDraft('')

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { operations } from '../lib/operations'
 import { useAuth } from '../hooks/useAuth'
+import { useManageAccess } from '../hooks/useManageAccess'
 import { navigate } from '../lib/navigation'
 import { ApiError } from '../lib/api'
 import Link from '../components/Link'
@@ -29,7 +30,7 @@ function Credentials({ registerMode }: { registerMode: boolean }) {
       if (status === 409) setError('That username is taken. Choose another one.')
       else if (status === 401) setError('Incorrect username or password.')
       else if (status === 400) setError('Check your username, password and display name.')
-      else if (status === 429) setError('Too many attempts. Please wait before trying again.')
+      else if (status === 429) setError('Too many failed attempts. Please wait 15 minutes before trying again.')
       else setError('Couldn’t connect to the account service. Please try again.')
     } finally {
       setBusy(false)
@@ -83,6 +84,7 @@ function OperationsLink() {
 
 export default function LoginPage() {
   const { user, loading, logout } = useAuth()
+  const canManage = useManageAccess()
   const [error, setError] = useState(false)
   const registerMode = new URLSearchParams(location.search).get('mode') === 'register'
   if (loading) return <p className="actions" role="status">Checking session…</p>
@@ -96,6 +98,7 @@ export default function LoginPage() {
         <p className="quiet">@{user.username}</p>
         <div className="actions">
           <Link className="primary" to="/activities">Work <Arrow direction="next" /></Link>
+          {canManage && <Link className="underline" to="/manage">Manage work</Link>}
           <OperationsLink key={user.id} />
           <button onClick={() => logout().then(() => navigate('/login', true)).catch(() => setError(true))} className="underline">Sign out</button>
         </div>
