@@ -14,6 +14,7 @@ function tile(count: number, x: number, y: number, dots = false) {
 }
 
 const heights = [12, 23, 32, 44, 56]
+// 글은 서버에서 오므로 이 버전에 없는 그림 이름이 들어 있을 수 있다. 그때는 mark를 쓴다.
 const glyphs = {
   matrix: Array.from({ length: 16 }, (_, i) =>
     <rect key={i} x={2 + (i % 4) * 16} y={2 + Math.floor(i / 4) * 16} width="12" height="12" />),
@@ -26,7 +27,7 @@ const glyphs = {
 
 export function Glyph({ art }: { art: Artwork }) {
   return <svg aria-hidden="true" className={'glyph ' + art} viewBox="0 0 64 64" fill="currentColor">
-    {glyphs[art]}
+    {glyphs[art] ?? glyphs.mark}
   </svg>
 }
 
@@ -56,7 +57,7 @@ function printDesign(art: Artwork) {
       })
     default:
       return [0, 1, 2].map(i => <g key={i} transform={`translate(${37 + i * 250} 87) scale(3.55)`}>
-        {glyphs[art]}
+        {glyphs[art] ?? glyphs.mark}
       </g>)
   }
 }

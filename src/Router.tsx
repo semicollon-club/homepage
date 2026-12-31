@@ -8,9 +8,11 @@ import AsahiPage from './pages/AsahiPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import OrganizationPage from './pages/OrganizationPage'
+import PendingPage from './pages/PendingPage'
 import RecruitPage from './pages/RecruitPage'
 import SchedulePage from './pages/SchedulePage'
 import SortingLabPage from './pages/SortingLabPage'
+import { useWork } from './hooks/useWork'
 import { bySlug } from './lib/work'
 import { locationKey, LOCATION_CHANGE_EVENT } from './lib/navigation'
 
@@ -20,6 +22,7 @@ interface Route {
 }
 
 const OperationsPage = lazy(() => import('./pages/OperationsPage'))
+const ManagePage = lazy(() => import('./pages/ManagePage'))
 
 const routes: Record<string, Route> = {
   '/': { Component: App, title: 'Chungwoon University Coding Club' },
@@ -32,6 +35,7 @@ const routes: Record<string, Route> = {
   '/login': { Component: LoginPage, title: 'Account' },
   '/asahi': { Component: AsahiPage, title: 'Asahi' },
   '/ops': { Component: OperationsPage, title: 'Operations' },
+  '/manage': { Component: ManagePage, title: 'Manage work' },
 }
 
 const redirects: Record<string, string> = {
@@ -52,11 +56,15 @@ function readLocation() {
 export default function Router() {
   const [key, setKey] = useState(readLocation)
   const path = location.pathname.replace(/\/+$/, '') || '/'
+  const { items, status } = useWork()
   const slug = /^\/activities\/([^/]+)$/.exec(path)?.[1]
-  const item = slug && bySlug(slug)
-  const route = routes[path]
-  const Page = route?.Component ?? NotFoundPage
-  const title = item ? item.title : route?.title ?? 'Page not found'
+  const item = slug ? bySlug(items, slug) : undefined
+  // /manage/new, /manage/edit/:slug는 ManagePage가 나눈다.
+  const route = routes[path.startsWith('/manage/') ? '/manage' : path]
+  // 서버의 목록을 받기 전에는 없는 글이라고 단정하지 않는다.
+  const pending = slug !== undefined && status !== 'ready'
+  const Page = route?.Component ?? (pending ? PendingPage : NotFoundPage)
+  const title = item?.title ?? route?.title ?? (pending ? 'Work' : 'Page not found')
 
   useEffect(() => {
     const change = () => setKey(readLocation())

@@ -7,9 +7,10 @@
 
 ## 활동 업데이트
 
-작품 한 건을 추가하려면 [활동 등록 안내](docs/ARCHITECTURE.md#활동-등록)를 참고하세요.
+권한이 있는 계정으로 로그인해 Account → Manage work(`/manage`)에서 글을 쓰고 공개합니다. 코드를 고치거나 배포할 필요가 없습니다.
+권한을 받는 방법과 쓰는 요령은 [활동 등록 안내](docs/ARCHITECTURE.md#활동-등록)를 참고하세요.
 작품명은 외부 저장소나 사이트 안의 실습으로, Notes는 영구 기록으로 연결됩니다.
-홈, 검색, 상세, 공개 Q&A가 같은 [활동 목록](src/data/activities.ts)을 사용합니다.
+홈, 검색, 상세, 공개 Q&A가 같은 목록을 사용합니다.
 
 ## 기술 스택
 
@@ -40,7 +41,7 @@ npm run dev
 | `npm run preview` | 빌드 결과 로컬 미리보기 |
 | `npm run lint` | oxlint 린트 검사 |
 
-Node.js 24에서 `node --test tests/archive.test.mjs tests/sorting.test.mjs`로 검색, Q&A와 정렬 실습을 검증할 수 있습니다.
+Node.js 24에서 `npm test`로 검색, Q&A, 글 서식과 정렬 실습을 검증할 수 있습니다.
 
 ## 문서 (docs/)
 

@@ -1,15 +1,20 @@
-import { activities, types } from '../data/activities.ts'
+import { types } from '../data/activities.ts'
 import type { Activity } from '../data/activities.ts'
 
-export const featured = activities.filter(item => item.featured)
 export const workPath = (item: Activity) => '/activities/' + item.slug
-export const bySlug = (slug: string) => activities.find(item => item.slug === slug)
+export const bySlug = (items: Activity[], slug: string) => items.find(item => item.slug === slug)
 export const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
 
-export function filterWork(query: string, type = '', tag = '') {
+/** 홈에 보여 줄 글. 고른 글이 없으면 맨 앞의 세 건을 보여 준다 */
+export function featured(items: Activity[]) {
+  const picked = items.filter(item => item.featured)
+  return picked.length ? picked : items.slice(0, 3)
+}
+
+export function filterWork(items: Activity[], query: string, type = '', tag = '') {
   const q = normalize(query)
   const terms = query.trim().split(/\s+/).map(normalize)
-  const matches = activities.filter(item =>
+  const matches = items.filter(item =>
     (!type || item.type === type) && (!tag || item.tags.includes(tag)),
   )
   if (!q) return matches

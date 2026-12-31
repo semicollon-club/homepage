@@ -22,6 +22,7 @@ for (const [width, height] of [[360, 800], [768, 1024], [1366, 768], [1920, 1080
         await page.goto(host + path)
         await expect(page.locator('main h1')).toBeVisible()
         if (path === '/recruit') await expect(page.getByLabel('Full name')).toBeVisible()
+        if (path === '/' || path === '/activities') await expect(page.locator('.work-link').first()).toBeVisible()
         await page.evaluate(() => document.fonts.ready)
         if (variant === 'current') {
           const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)

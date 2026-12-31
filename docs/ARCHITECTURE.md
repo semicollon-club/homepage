@@ -6,7 +6,8 @@
 
 | 주소 | 화면 | 편집할 파일 |
 | --- | --- | --- |
-| `/`, `/activities`, `/activities/:slug` | 홈, 전체 목록, 기록 | `src/data/activities.ts` |
+| `/`, `/activities`, `/activities/:slug` | 홈, 전체 목록, 기록 | 글은 `/manage`에서 쓴다. 화면은 `src/components/WorkIndex.tsx`, `src/pages/ActivityPage.tsx` |
+| `/manage`, `/manage/new`, `/manage/edit/:slug` | 글 관리 | `src/pages/ManagePage.tsx`, `src/components/PostEditor.tsx` |
 | `/activities/algorithms/demo` | 정렬 실습 | `src/pages/SortingLabPage.tsx`, `src/lib/sorting.ts` |
 | `/about`, `/schedule` | 소개, 일정 | `src/data/about.ts` |
 | `/organization` | 임원과 부원 | `src/data/organization.ts` |
@@ -16,15 +17,20 @@
 
 ## 활동 등록
 
-`src/data/activities.ts`에서 가장 비슷한 항목을 복사한다. 이 목록에 추가된 내용은 빌드 결과에 포함된다. 공개 동의를 받은 자료만 사용한다.
+글은 백엔드 DB에 저장되고, 저장하면 바로 사이트에 반영된다. 개발 사이트와 실서비스의 글은 따로다. 공개 동의를 받은 자료만 올린다.
 
-1. `slug`에 고유한 영문 소문자·숫자·하이픈을 사용한다. 공개한 뒤에는 유지한다. 예를 들어 `gpu-inference`의 고정 주소는 `/activities/gpu-inference`다.
-2. `title`, `topic`, `summary`, `notes`에는 이름·분야·영문 요약·제작 기록을 넣는다. `author`에 공개 가능한 제작자 이름이나 동아리명을 명시한다.
-3. `type`은 `project`, `research`, `study` 중에서 고른다. `tags`에는 기술 이름을, `aliases`에는 한글 이름과 검색어를 쓴다. `artwork`는 디자인 가이드에 있는 값 중 하나를 쓴다.
-4. `destination`은 작품명을 누르면 열릴 실제 주소와 링크 문구다. 외부는 확인된 HTTPS 주소를 넣는다. 내부 실습은 검토한 페이지 컴포넌트를 Router에 등록하고 `Destination` 타입에 경로를 추가한다. 외부 코드나 HTML을 입력받지 않는다.
-5. 서비스가 중단되면 `destination`을 제거한다. 제목은 자동으로 Notes를 연다. `resources`에 논문·코드 등 공개 자료를, `related`에 연관 기록의 slug를 넣는다.
-6. `featured: true`를 지정하면 홈 목록과 갤러리에 함께 노출된다. 배열 순서가 기본 정렬이다. 전체 목록에서 대표작과 일반 기록을 모두 검색할 수 있다.
-7. Node.js 24에서 `node --test tests/archive.test.mjs tests/sorting.test.mjs`, `npm run lint`, `npm run build`를 실행한다. 미리보기에서 제목과 Notes의 목적지를 모두 확인한다. 변경은 프론트 배포 시 공개된다.
+**권한** 이 사이트에 가입한 뒤 운영진에게 아이디를 알려 주면, 운영진이 `/manage`의 Editors에 추가한다. 운영진은 백엔드의 `OPS_ADMIN_IDS`로 정한다. 권한이 생기면 Account, Work, 글 화면에 관리 링크가 보인다.
+
+1. New post에서 제목을 쓰면 주소(Address)가 따라 정해진다. 한글 제목이면 영문 소문자·숫자·하이픈으로 직접 쓴다. 공개한 동안에는 주소를 바꿀 수 없다.
+2. Topic, Summary, Notes에 분야·영문 요약·제작 기록을 쓴다. Made by에는 공개 가능한 제작자 이름이나 동아리명을 쓴다. Notes는 빈 줄로 문단을 나누고 `## 소제목`, `- 목록`, `**굵게**`, `` `코드` ``, `[글자](https://…)`와 ```` ``` ````로 감싼 코드 블록을 쓸 수 있다. HTML은 글자 그대로 보인다.
+3. Main link는 작품명을 누르면 열릴 실제 주소다. 확인된 HTTPS 주소나 `/asahi` 같은 사이트 안의 경로를 넣는다. 비우면 제목이 Notes를 연다. 서비스가 중단되면 이 링크만 지운다.
+4. Tags에는 기술 이름을, Search words에는 한글 이름과 다른 표기를 쓴다. Search words는 화면에 보이지 않지만 검색과 Asahi 답변에 쓰인다.
+5. Preview로 확인하고 Publish를 누른다. 초안(Save draft)은 편집 권한이 있는 사람에게만 보인다. 저장하지 않은 내용은 쓰던 브라우저에 남는다.
+6. 목록의 화살표로 순서를 바꾼다. 홈에는 Home page를 켠 글이 같은 순서로 나온다. 내릴 때는 Unpublish, 지울 때는 그다음 Delete draft를 누른다.
+
+사이트 안에서 도는 실습은 검토한 페이지 컴포넌트를 `src/Router.tsx`에 등록하고 그 경로를 Main link에 넣는다. 새 그림은 `src/components/Artwork.tsx`에 그리고 `src/data/activities.ts`의 `artworks`에 이름을 추가한다. 글 화면에서 사진을 올리는 기능은 아직 없다.
+
+`src/data/activities.ts`의 `savedActivities`는 서버에 연결하지 못했을 때 보여 주는 사본이다. 평소에는 화면에 나오지 않으므로 글을 여기에 쓰지 않는다. 공개를 철회한 글이 이 목록에도 있으면 함께 지운다.
 
 ## 라우팅
 
@@ -36,9 +42,10 @@
 
 API는 `src/lib/api.ts`로 호출한다. 계정은 `useAuth()`를 사용한다. 배포 시 Vercel의 `/api/*` 전달 규칙이 SPA 규칙보다 먼저 와야 한다.
 
+- Work 글은 `useWork()`로 읽는다(`src/components/WorkProvider.tsx`). 서버가 4초 안에 답하지 않거나 실패하면 사본을 보여 주고, 사본에 없는 글 주소에서는 404 대신 다시 시도하는 화면을 보여 준다. 관리 API는 `src/lib/manage.ts`에 있다. 관리 링크를 숨기는 것은 편의일 뿐이고 권한은 백엔드가 요청마다 확인한다.
 - 모집 서버에서 `APPLICATIONS_OPEN=false`로 설정하고 재시작하면 `GET /applications/status`가 마감을 표시하고 제출 요청도 거절한다. 기본값은 `true`다. 상태 조회가 없는 이전 서버와 연결하면 모집 상태를 단정하지 않고 기존 양식을 제공한다.
 - Asahi는 공개 자료와 활동 검색 결과에서 답을 찾고 출처로 연결한다. 입력은 현재 탭의 컴포넌트 상태에만 둔다. Discord 메시지, 봇 실행 환경, 지원서, 로그인 정보는 조회하지 않는다.
-- `src/data` 변경은 코드 검토와 배포를 거친다. 웹에서 활동 작성 및 승인, Discord 봇의 실시간 호출은 후속 작업이다.
+- `src/data` 변경은 코드 검토와 배포를 거친다. 부원이 쓴 글을 운영진이 검토해서 공개하는 절차와 Discord 봇의 실시간 호출은 후속 작업이다.
 
 ## 네이밍 규칙
 

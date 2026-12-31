@@ -27,6 +27,7 @@
 ├─ /activities     활동 검색과 프로젝트 아카이브
 │  ├─ /:slug       제작 기록
 │  └─ /algorithms/demo  정렬 실습
+├─ /manage         활동 글 쓰기와 관리 (편집 권한 필요)
 ├─ /schedule       일정
 ├─ /asahi          공개 자료 Q&A
 ├─ /login          로그인과 가입
@@ -36,7 +37,7 @@
 └─ 404             잘못된 주소 안내
 ```
 
-공개 자료는 `src/data`에서 편집한다. 로그인과 지원서 저장은 별도 백엔드를 사용한다. [활동 등록 안내](ARCHITECTURE.md#활동-등록)를 참고한다.
+활동 글은 `/manage`에서, 그 밖의 공개 자료는 `src/data`에서 편집한다. 로그인, 활동 글과 지원서 저장은 별도 백엔드를 사용한다. [활동 등록 안내](ARCHITECTURE.md#활동-등록)를 참고한다.
 
 ---
 
@@ -75,7 +76,8 @@
 
 - [x] `/activities` 검색, 영구 기록, 외부 저장소와 내부 실습 연결
 - [x] `/asahi` 공개 자료 검색과 원문 연결
-- [ ] 부원 작성·운영진 검토 권한과 활동 게시 화면
+- [x] `/manage` 활동 글 작성, 공개, 순서 관리와 편집자 지정
+- [ ] 부원이 쓴 글을 운영진이 검토해서 공개하는 절차, 사진 올리기
 - [ ] Asahi 웹 대화 API와 공개 자료 범위 검토
 - [ ] `/notice` 공지·소식 — `src/data/notices.ts` 기반 (6단계에서 DB 전환 후보 1호)
 - [ ] `/members` 부원 소개 — ⚠️ 본인 동의받은 정보만 게시 (사진·실명 신중히)
@@ -148,3 +150,4 @@
 - 2026-12-28 영문 Index 홈과 평면 그래픽 적용. 공개 작품은 `src/data/activities.ts`에서 관리하고 상세 주소와 실행 주소를 분리한다. Asahi는 공개 자료 검색부터 제공한다.
 - 2026-12-28 운영 연결 정보 갱신. Vercel은 `/api/*`를 미니 PC로 전달하며 `VITE_API_URL`은 로컬 개발에서 사용한다.
 - 2026-12-28 백엔드와 DB를 동아리 서버로 이전. `main`은 `dev.semicollon.com`과 개발 DB, `production`은 `semicollon.com`과 운영 DB를 쓴다. DB 구조는 new_backend의 `db/migrations`에서 PR로 관리한다.
+- 2026-12-31 Work 글을 `src/data/activities.ts`에서 백엔드 DB로 옮기고 `/manage`에서 관리한다. 글마다 PR과 배포를 거치지 않기 위해서다. 서버가 꺼져 있을 때를 대비해 Vercel의 마지막 응답과 코드의 사본을 차례로 쓴다.

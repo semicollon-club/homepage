@@ -1,5 +1,6 @@
 import { useEffect, useRef, type AnchorHTMLAttributes } from 'react'
 import { types, type Activity } from '../data/activities'
+import { useWork } from '../hooks/useWork'
 import { featured, filterWork, workPath } from '../lib/work'
 import { navigate } from '../lib/navigation'
 import { Glyph } from './Artwork'
@@ -58,6 +59,7 @@ export function WorkRows({ items, expanded = false }: { items: Activity[]; expan
 }
 
 export default function WorkIndex({ home = false }: { home?: boolean }) {
+  const work = useWork()
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
@@ -75,7 +77,8 @@ export default function WorkIndex({ home = false }: { home?: boolean }) {
   const type = params.get('type') ?? ''
   const tag = params.get('tag') ?? ''
   const selected = home && !query.trim() && !type && !tag
-  const items = selected ? featured : filterWork(query, type, tag)
+  const items = selected ? featured(work.items) : filterWork(work.items, query, type, tag)
+  const loading = work.status === 'loading'
   const root = home ? '/' : '/activities'
   const update = (key: string, value: string) => {
     if (value) params.set(key, value)
@@ -108,12 +111,16 @@ export default function WorkIndex({ home = false }: { home?: boolean }) {
           <button key={key} aria-pressed={type === key} onClick={() => update('type', key)}>{label}</button>,
         )}
         {tag && <button className="underline" onClick={() => update('tag', '')} aria-label={'Remove ' + tag + ' filter'}>{tag} ×</button>}
-        <span className="mono quiet" role="status">{items.length} {items.length === 1 ? 'entry' : 'entries'}</span>
+        {!loading && <span className="mono quiet" role="status">{items.length} {items.length === 1 ? 'entry' : 'entries'}</span>}
       </div>}
-      {items.length ? <WorkRows items={items} expanded={!selected} /> : <div className="empty">
-        <p>No matching work.</p>
-        <button className="underline" onClick={() => navigate(root, true)}>Clear search and filters</button>
-      </div>}
+      {!selected && work.status === 'saved' &&
+        <p className="saved-copy quiet" role="status">Couldn’t reach the server. This is a saved copy, so recent work may be missing.</p>}
+      {loading ? <p className="waiting quiet" role="status">Loading…</p>
+        : items.length ? <WorkRows items={items} expanded={!selected} />
+          : !work.items.length ? <p className="empty">Nothing has been published yet.</p> : <div className="empty">
+            <p>No matching work.</p>
+            <button className="underline" onClick={() => navigate(root, true)}>Clear search and filters</button>
+          </div>}
     </div>
   </section>
 }

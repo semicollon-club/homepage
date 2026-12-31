@@ -1,6 +1,15 @@
-export type Artwork = 'matrix' | 'sun' | 'bars' | 'letters' | 'checks' | 'mark'
+/** 글에 붙일 수 있는 그림. 모양은 components/Artwork.tsx에 있고, 이름은 관리 화면에 쓴다 */
+export const artworks = {
+  mark: 'Semicolon', matrix: 'Grid', sun: 'Sun', bars: 'Bars', letters: 'Letters', checks: 'Check marks',
+}
+export type Artwork = keyof typeof artworks
 export type ActivityType = 'project' | 'study' | 'research'
-export type Destination = `https://${string}` | '/asahi' | '/activities/algorithms/demo' | '/schedule' | '/'
+
+export interface WorkLink {
+  label: string
+  /** https 주소이거나 이 사이트 안의 경로 */
+  url: string
+}
 
 export interface Activity {
   slug: string
@@ -14,15 +23,16 @@ export interface Activity {
   summary: string
   notes: string
   featured?: boolean
-  destination?: { label: string; url: Destination }
-  resources?: { label: string; url: Destination }[]
+  destination?: WorkLink | null
+  resources?: WorkLink[]
   related?: string[]
 }
 
 export const types = { project: 'Projects', research: 'Research', study: 'Study groups' }
 
-// 공개 기록의 주소는 slug로 고정한다. 외부 링크를 내릴 때는 destination만 제거한다.
-export const activities: Activity[] = [
+// 글은 /manage에서 쓰고 백엔드 DB에 저장된다. 여기에 추가해도 평소 화면에는 나오지 않는다.
+// 이 목록은 서버에 연결하지 못했을 때 대신 보여 주는 사본이다.
+export const savedActivities: Activity[] = [
   {
     slug: 'gpu-inference', title: 'GeulPU', topic: 'GPU inference', type: 'project',
     author: 'wwoosshh', artwork: 'matrix', featured: true,

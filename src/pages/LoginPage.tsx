@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { operations } from '../lib/operations'
 import { useAuth } from '../hooks/useAuth'
+import { useManageAccess } from '../hooks/useManageAccess'
 import { navigate } from '../lib/navigation'
 import { ApiError } from '../lib/api'
 import Link from '../components/Link'
@@ -83,6 +84,7 @@ function OperationsLink() {
 
 export default function LoginPage() {
   const { user, loading, logout } = useAuth()
+  const canManage = useManageAccess()
   const [error, setError] = useState(false)
   const registerMode = new URLSearchParams(location.search).get('mode') === 'register'
   if (loading) return <p className="actions" role="status">Checking session…</p>
@@ -96,6 +98,7 @@ export default function LoginPage() {
         <p className="quiet">@{user.username}</p>
         <div className="actions">
           <Link className="primary" to="/activities">Work <Arrow direction="next" /></Link>
+          {canManage && <Link className="underline" to="/manage">Manage work</Link>}
           <OperationsLink key={user.id} />
           <button onClick={() => logout().then(() => navigate('/login', true)).catch(() => setError(true))} className="underline">Sign out</button>
         </div>
